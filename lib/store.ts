@@ -50,16 +50,39 @@ export interface FocusSessionRecord {
   taskTitle?: string;
 }
 
+export interface FriendRequestItem {
+  id: string;
+  senderUsername: string;
+  senderName: string;
+  avatar: string;
+  status: 'PENDING' | 'ACCEPTED' | 'DECLINED';
+}
+
+export interface FocusInviteItem {
+  id: string;
+  senderName: string;
+  roomId: string;
+  status: 'PENDING' | 'ACCEPTED' | 'DECLINED';
+}
+
 interface EcosystemState {
   // User & Social Profile
   username: string;
+  displayName: string;
   avatarUrl: string;
+  country: string;
+  studyCategory: string;
+  currentGoal: string;
   streakDays: number;
   dailyGoalPomodoros: number;
   pomodorosCompletedToday: number;
   weeklyFocusHours: number;
   friends: { id: string; name: string; avatar: string; pomodorosToday: number; isOnline: boolean }[];
   friendActivity: FriendActivity[];
+
+  // Social Connections & Invites
+  friendRequests: FriendRequestItem[];
+  focusInvites: FocusInviteItem[];
 
   // Theme & Layout
   theme: ThemeName;
@@ -73,7 +96,7 @@ interface EcosystemState {
 
   // Pomodoro Timer Engine
   pomodoroState: PomodoroState;
-  cycleCount: number; // 1 to 4
+  cycleCount: number;
   timeRemaining: number;
   initialDuration: number;
   isRunning: boolean;
@@ -113,6 +136,14 @@ interface EcosystemState {
   // Tasks & Analytics
   tasks: TaskItem[];
   focusHistory: FocusSessionRecord[];
+
+  // Social Actions
+  sendFriendRequest: (targetUsername: string) => void;
+  acceptFriendRequest: (requestId: string) => void;
+  declineFriendRequest: (requestId: string) => void;
+  sendFocusInvite: (friendUsername: string) => void;
+  acceptFocusInvite: (inviteId: string) => void;
+  declineFocusInvite: (inviteId: string) => void;
 
   // Timer Actions
   setPomodoroState: (state: PomodoroState) => void;
@@ -156,23 +187,35 @@ interface EcosystemState {
 export const useAppStore = create<EcosystemState>()(
   persist(
     (set, get) => ({
-      username: 'ConstructivistArchitect',
-      avatarUrl: '/avatars/architect.png',
-      streakDays: 12,
+      username: 'codingrahul',
+      displayName: 'Rahul Sharma',
+      avatarUrl: '👨‍💻',
+      country: 'India 🇮🇳',
+      studyCategory: 'Engineering Student',
+      currentGoal: 'Preparing for GATE Exam',
+      streakDays: 14,
       dailyGoalPomodoros: 8,
-      pomodorosCompletedToday: 3,
-      weeklyFocusHours: 18.5,
+      pomodorosCompletedToday: 4,
+      weeklyFocusHours: 21.5,
 
       friends: [
-        { id: 'f-1', name: 'Rahul S.', avatar: '👨‍💻', pomodorosToday: 6, isOnline: true },
-        { id: 'f-2', name: 'Alex M.', avatar: '👩‍🎨', pomodorosToday: 4, isOnline: true },
-        { id: 'f-3', name: 'Sarah K.', avatar: '📚', pomodorosToday: 8, isOnline: false },
+        { id: 'f-1', name: 'Rahul Sharma', avatar: '👨‍💻', pomodorosToday: 6, isOnline: true },
+        { id: 'f-2', name: 'Alex Miller', avatar: '👩‍🎨', pomodorosToday: 4, isOnline: true },
+        { id: 'f-3', name: 'Sarah Khan', avatar: '📚', pomodorosToday: 8, isOnline: false },
       ],
 
       friendActivity: [
-        { id: 'fa-1', friendName: 'Rahul S.', avatar: '👨‍💻', action: 'completed 🍅 6 Pomodoros in Coding Room', timestamp: '10m ago' },
-        { id: 'fa-2', friendName: 'Alex M.', avatar: '👩‍🎨', action: 'joined Creative Room', timestamp: '25m ago' },
-        { id: 'fa-3', friendName: 'Sarah K.', avatar: '📚', action: 'reached 30-Day Focus Streak', timestamp: '2h ago' },
+        { id: 'fa-1', friendName: 'Rahul Sharma', avatar: '👨‍💻', action: 'completed 🍅 6 Pomodoros in Coding Room', timestamp: '10m ago' },
+        { id: 'fa-2', friendName: 'Alex Miller', avatar: '👩‍🎨', action: 'joined Creative Room', timestamp: '25m ago' },
+        { id: 'fa-3', friendName: 'Sarah Khan', avatar: '📚', action: 'reached 30-Day Focus Streak', timestamp: '2h ago' },
+      ],
+
+      friendRequests: [
+        { id: 'fr-1', senderUsername: 'alexdesigner', senderName: 'Alex Miller', avatar: '👩‍🎨', status: 'PENDING' },
+      ],
+
+      focusInvites: [
+        { id: 'fi-1', senderName: 'Alex Miller', roomId: 'r-coding', status: 'PENDING' },
       ],
 
       theme: 'constructivism',
@@ -192,20 +235,20 @@ export const useAppStore = create<EcosystemState>()(
       loopMode: false,
       autoStartBreaks: true,
       autoStartWork: false,
-      completedSessions: 42,
+      completedSessions: 52,
       activePresetId: 'classic',
       activeTaskId: 't-1',
 
       activeRoomId: null,
       currentRoomName: null,
       roomMembers: [
-        { id: 'rm-1', name: 'Rahul S.', avatar: '👨‍💻', status: 'FOCUSING', completedPomodoros: 4, deskNumber: 14 },
-        { id: 'rm-2', name: 'Alex M.', avatar: '👩‍🎨', status: 'FOCUSING', completedPomodoros: 3, deskNumber: 15 },
-        { id: 'rm-3', name: 'Sarah K.', avatar: '📚', status: 'BREAK', completedPomodoros: 6, deskNumber: 16 },
+        { id: 'rm-1', name: 'Rahul Sharma', avatar: '👨‍💻', status: 'FOCUSING', completedPomodoros: 4, deskNumber: 14 },
+        { id: 'rm-2', name: 'Alex Miller', avatar: '👩‍🎨', status: 'FOCUSING', completedPomodoros: 3, deskNumber: 15 },
+        { id: 'rm-3', name: 'Sarah Khan', avatar: '📚', status: 'BREAK', completedPomodoros: 6, deskNumber: 16 },
       ],
       roomMessages: [
-        { id: 'msg-1', senderName: 'Rahul S.', content: 'Welcome to the Deep Work Library! Let’s crush this session 🍅', timestamp: '12:30' },
-        { id: 'msg-2', senderName: 'Alex M.', content: 'Focus music is on point today 🔥', timestamp: '12:32' },
+        { id: 'msg-1', senderName: 'Rahul Sharma', content: 'Welcome to the Deep Work Library! Let’s crush this session 🍅', timestamp: '12:30' },
+        { id: 'msg-2', senderName: 'Alex Miller', content: 'Focus music is on point today 🔥', timestamp: '12:32' },
       ],
       assignedDeskId: 14,
       isPrivatePresence: false,
@@ -222,11 +265,11 @@ export const useAppStore = create<EcosystemState>()(
       ambientVolumes: {},
 
       aiRequestsUsedToday: 1,
-      aiRecommendation: 'Complete your hardest task before 11 AM while cognitive energy is at peak level.',
+      aiRecommendation: 'Complete your hardest GATE engineering task before 11 AM while cognitive energy is peak.',
       aiWeeklyReport: {
-        summary: 'You accumulated 18.5 focus hours this week with an 88% completion rate.',
+        summary: 'You accumulated 21.5 focus hours this week with an 89% completion rate.',
         strongestDay: 'Tuesday',
-        focusScore: 92,
+        focusScore: 94,
       },
 
       tasks: [
@@ -241,17 +284,6 @@ export const useAppStore = create<EcosystemState>()(
           completed: false,
           createdAt: new Date().toISOString(),
         },
-        {
-          id: 't-2',
-          title: 'Review System Architecture Docs',
-          priority: 'MEDIUM',
-          tag: 'Research',
-          notes: 'WebRTC video grid & virtual library desks',
-          estimatedPomodoros: 3,
-          completedPomodoros: 3,
-          completed: true,
-          createdAt: new Date().toISOString(),
-        },
       ],
 
       focusHistory: [
@@ -262,14 +294,60 @@ export const useAppStore = create<EcosystemState>()(
           mode: 'FOCUS',
           taskTitle: 'Build Portfolio Website Framework',
         },
-        {
-          id: 'h-2',
-          timestamp: new Date(Date.now() - 3600000 * 5).toISOString(),
-          durationMinutes: 50,
-          mode: 'FOCUS',
-          taskTitle: 'Review System Architecture Docs',
-        },
       ],
+
+      sendFriendRequest: (targetUsername) => {
+        const newReq: FriendRequestItem = {
+          id: `fr-${Date.now()}`,
+          senderUsername: get().username,
+          senderName: get().displayName,
+          avatar: get().avatarUrl,
+          status: 'PENDING',
+        };
+        set((s) => ({ friendRequests: [...s.friendRequests, newReq] }));
+      },
+
+      acceptFriendRequest: (requestId) => {
+        const req = get().friendRequests.find((r) => r.id === requestId);
+        if (!req) return;
+        set((s) => ({
+          friendRequests: s.friendRequests.map((r) => (r.id === requestId ? { ...r, status: 'ACCEPTED' } : r)),
+          friends: [
+            ...s.friends,
+            { id: `f-${Date.now()}`, name: req.senderName, avatar: req.avatar, pomodorosToday: 0, isOnline: true },
+          ],
+        }));
+      },
+
+      declineFriendRequest: (requestId) => {
+        set((s) => ({
+          friendRequests: s.friendRequests.map((r) => (r.id === requestId ? { ...r, status: 'DECLINED' } : r)),
+        }));
+      },
+
+      sendFocusInvite: (friendUsername) => {
+        const newInvite: FocusInviteItem = {
+          id: `fi-${Date.now()}`,
+          senderName: get().displayName,
+          roomId: 'r-coding',
+          status: 'PENDING',
+        };
+        set((s) => ({ focusInvites: [...s.focusInvites, newInvite] }));
+      },
+
+      acceptFocusInvite: (inviteId) => {
+        set((s) => ({
+          focusInvites: s.focusInvites.map((i) => (i.id === inviteId ? { ...i, status: 'ACCEPTED' } : i)),
+          activeRoomId: 'r-coding',
+          currentRoomName: 'CODING ROOM',
+        }));
+      },
+
+      declineFocusInvite: (inviteId) => {
+        set((s) => ({
+          focusInvites: s.focusInvites.map((i) => (i.id === inviteId ? { ...i, status: 'DECLINED' } : i)),
+        }));
+      },
 
       setPomodoroState: (pomodoroState) => set({ pomodoroState }),
 
@@ -296,7 +374,6 @@ export const useAppStore = create<EcosystemState>()(
         if (!state.isRunning) return;
 
         if (state.timeRemaining <= 1) {
-          // Fade out ambience and trigger alert chime
           audioManager.fadeOutAmbience(800).then(() => {
             audioManager.playAlert(state.alarmSound);
           });
@@ -310,15 +387,7 @@ export const useAppStore = create<EcosystemState>()(
 
           if (isFocusDone) {
             state.logCompletedSession(Math.round(state.initialDuration / 60), 'FOCUS');
-            if (state.activeTaskId) {
-              set((s) => ({
-                tasks: s.tasks.map((t) =>
-                  t.id === s.activeTaskId ? { ...t, completedPomodoros: t.completedPomodoros + 1 } : t
-                ),
-              }));
-            }
 
-            // 4-Session Long Break Logic
             if (state.cycleCount >= 4) {
               nextState = 'LONG_BREAK';
               nextCycle = 1;
@@ -422,7 +491,7 @@ export const useAppStore = create<EcosystemState>()(
       sendRoomMessage: (content) => {
         const newMsg: RoomMessage = {
           id: `msg-${Date.now()}`,
-          senderName: get().username,
+          senderName: get().displayName,
           content,
           timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
         };
@@ -462,7 +531,7 @@ export const useAppStore = create<EcosystemState>()(
         const state = get();
         if (state.aiRequestsUsedToday >= 5) return;
         const recommendations = [
-          'Complete your hardest task before 11 AM while cognitive energy is at peak level.',
+          'Complete your hardest GATE engineering task before 11 AM while cognitive energy is peak.',
           'Your focus intensity drops after 3 consecutive sessions. Take a 15-minute long break.',
           'Tuesday is your highest productivity day. Schedule deep work milestones for Tuesdays.',
           'Switch to Deep Work preset (50/10) for your next programming cycle to achieve ultradian flow.',
@@ -490,20 +559,22 @@ export const useAppStore = create<EcosystemState>()(
       clearHistory: () => set({ focusHistory: [] }),
     }),
     {
-      name: 'chronoform-audio-ecosystem-storage',
+      name: 'chronoform-social-ecosystem-storage',
       partialize: (state) => ({
+        username: state.username,
+        displayName: state.displayName,
+        country: state.country,
+        studyCategory: state.studyCategory,
+        currentGoal: state.currentGoal,
         theme: state.theme,
         completedSessions: state.completedSessions,
         streakDays: state.streakDays,
         pomodorosCompletedToday: state.pomodorosCompletedToday,
-        alarmSound: state.alarmSound,
-        alarmVolume: state.alarmVolume,
-        isMuted: state.isMuted,
-        selectedFocusSound: state.selectedFocusSound,
-        selectedBreakSound: state.selectedBreakSound,
+        friends: state.friends,
+        friendRequests: state.friendRequests,
+        focusInvites: state.focusInvites,
         tasks: state.tasks,
         focusHistory: state.focusHistory,
-        assignedDeskId: state.assignedDeskId,
       }),
     }
   )

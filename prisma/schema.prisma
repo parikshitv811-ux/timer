@@ -8,45 +8,128 @@ generator client {
 }
 
 model User {
-  id              String             @id @default(uuid())
-  email           String             @unique
-  username        String             @unique
-  name            String?
-  avatarUrl       String?
-  createdAt       DateTime           @default(now())
-  updatedAt       DateTime           @updatedAt
-  profile         Profile?
-  settings        UserSetting?
-  sessions        TimerSession[]
-  pomodoroHistory PomodoroHistory[]
-  tasks           Task[]
-  notes           Note[]
-  achievements    UserAchievement[]
-  roomMembers     RoomMember[]
-  messages        Message[]
-  friendships     Friendship[]       @relation("UserFriends")
-  friendOf        Friendship[]       @relation("FriendUsers")
-  posters         Poster[]
-  aiRequests      AIRequest[]
-  videoPref       VideoPreference?
+  id                    String                 @id @default(uuid())
+  email                 String                 @unique
+  username              String                 @unique
+  name                  String?
+  avatarUrl             String?
+  country               String?                @default("India 🇮🇳")
+  languages             String?                @default("English, Hindi")
+  studyCategory         String?                @default("Engineering Student")
+  currentGoal           String?                @default("Preparing for GATE Exam")
+  createdAt             DateTime               @default(now())
+  updatedAt             DateTime               @updatedAt
+  profile               Profile?
+  settings              UserSetting?
+  sessions              TimerSession[]
+  pomodoroHistory       PomodoroHistory[]
+  tasks                 Task[]
+  notes                 Note[]
+  achievements          UserAchievement[]
+  roomMembers           RoomMember[]
+  messages              Message[]              @relation("SentMessages")
+  receivedMessages      Message[]              @relation("ReceivedMessages")
+  friendships           Friendship[]           @relation("UserFriends")
+  friendOf              Friendship[]           @relation("FriendUsers")
+  sentFriendRequests    FriendRequest[]        @relation("SentFriendRequests")
+  receivedFriendRequests FriendRequest[]       @relation("ReceivedFriendRequests")
+  sentFocusInvites      FocusInvite[]          @relation("SentFocusInvites")
+  receivedFocusInvites  FocusInvite[]          @relation("ReceivedFocusInvites")
+  posters               Poster[]
+  aiRequests            AIRequest[]
+  videoPref             VideoPreference?
+  disclaimerAcceptance  DisclaimerAcceptance?
 }
 
 model Profile {
-  id           String   @id @default(uuid())
-  userId       String   @unique
-  user         User     @relation(fields: [userId], references: [id], onDelete: Cascade)
-  bio          String?
-  timezone     String   @default("UTC")
-  streakDays   Int      @default(0)
-  totalFocusMs BigInt   @default(0)
-  pomodorosCount Int    @default(0)
+  id             String   @id @default(uuid())
+  userId         String   @unique
+  user           User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  bio            String?  @default("Focus enthusiast building daily habits.")
+  timezone       String   @default("UTC+05:30")
+  streakDays     Int      @default(0)
+  totalFocusMs   BigInt   @default(0)
+  pomodorosCount Int      @default(0)
+}
+
+model FriendRequest {
+  id         String   @id @default(uuid())
+  senderId   String
+  sender     User     @relation("SentFriendRequests", fields: [senderId], references: [id], onDelete: Cascade)
+  receiverId String
+  receiver   User     @relation("ReceivedFriendRequests", fields: [receiverId], references: [id], onDelete: Cascade)
+  status     String   @default("PENDING") // PENDING, ACCEPTED, DECLINED, BLOCKED
+  createdAt  DateTime @default(now())
+
+  @@unique([senderId, receiverId])
+}
+
+model Friendship {
+  id        String   @id @default(uuid())
+  userId    String
+  user      User     @relation("UserFriends", fields: [userId], references: [id], onDelete: Cascade)
+  friendId  String
+  friend    User     @relation("FriendUsers", fields: [friendId], references: [id], onDelete: Cascade)
+  status    String   @default("ACCEPTED")
+  createdAt DateTime @default(now())
+
+  @@unique([userId, friendId])
+}
+
+model Message {
+  id         String   @id @default(uuid())
+  senderId   String
+  sender     User     @relation("SentMessages", fields: [senderId], references: [id], onDelete: Cascade)
+  receiverId String?
+  receiver   User?    @relation("ReceivedMessages", fields: [receiverId], references: [id], onDelete: Cascade)
+  roomId     String?
+  room       Room?    @relation(fields: [roomId], references: [id], onDelete: Cascade)
+  content    String
+  isRead     Boolean  @default(false)
+  createdAt  DateTime @default(now())
+}
+
+model FocusInvite {
+  id         String   @id @default(uuid())
+  senderId   String
+  sender     User     @relation("SentFocusInvites", fields: [senderId], references: [id], onDelete: Cascade)
+  receiverId String
+  receiver   User     @relation("ReceivedFocusInvites", fields: [receiverId], references: [id], onDelete: Cascade)
+  roomId     String
+  status     String   @default("PENDING") // PENDING, ACCEPTED, DECLINED
+  createdAt  DateTime @default(now())
+}
+
+model Room {
+  id          String       @id @default(uuid())
+  name        String
+  category    String
+  description String?
+  isPrivate   Boolean      @default(false)
+  roomCode    String?      @unique
+  createdAt   DateTime     @default(now())
+  members     RoomMember[]
+  messages    Message[]
+}
+
+model RoomMember {
+  id         String   @id @default(uuid())
+  roomId     String
+  room       Room     @relation(fields: [roomId], references: [id], onDelete: Cascade)
+  userId     String
+  user       User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  status     String   @default("FOCUSING")
+  deskNumber Int?
+  joinedAt   DateTime @default(now())
+
+  @@unique([roomId, userId])
 }
 
 model TimerSession {
   id              String   @id @default(uuid())
   userId          String
   user            User     @relation(fields: [userId], references: [id], onDelete: Cascade)
-  mode            String   // FOCUS, SHORT_BREAK, LONG_BREAK
+  mode            String
   durationMinutes Int
   completed       Boolean  @default(true)
   taskTitle       String?
@@ -79,60 +162,13 @@ model Task {
   updatedAt          DateTime @updatedAt
 }
 
-model Room {
-  id          String       @id @default(uuid())
-  name        String
-  category    String       // STUDY, CODING, EXAM, CREATIVE, WRITING, NIGHT
-  description String?
-  isPrivate   Boolean      @default(false)
-  roomCode    String?      @unique
-  createdAt   DateTime     @default(now())
-  members     RoomMember[]
-  messages    Message[]
-}
-
-model RoomMember {
-  id        String   @id @default(uuid())
-  roomId    String
-  room      Room     @relation(fields: [roomId], references: [id], onDelete: Cascade)
-  userId    String
-  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
-  status    String   @default("FOCUSING") // FOCUSING, BREAK, IDLE
-  deskNumber Int?
-  joinedAt  DateTime @default(now())
-
-  @@unique([roomId, userId])
-}
-
-model Friendship {
-  id        String   @id @default(uuid())
-  userId    String
-  user      User     @relation("UserFriends", fields: [userId], references: [id], onDelete: Cascade)
-  friendId  String
-  friend    User     @relation("FriendUsers", fields: [friendId], references: [id], onDelete: Cascade)
-  status    String   @default("ACCEPTED") // PENDING, ACCEPTED
-  createdAt DateTime @default(now())
-
-  @@unique([userId, friendId])
-}
-
-model Message {
-  id        String   @id @default(uuid())
-  roomId    String
-  room      Room     @relation(fields: [roomId], references: [id], onDelete: Cascade)
-  userId    String
-  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
-  content   String
-  createdAt DateTime @default(now())
-}
-
 model Poster {
-  id         String   @id @default(uuid())
-  userId     String
-  user       User     @relation(fields: [userId], references: [id], onDelete: Cascade)
-  theme      String   // constructivist, retro70s, minimal, cyber, paper
-  imageUrl   String?
-  createdAt  DateTime @default(now())
+  id        String   @id @default(uuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  theme     String
+  imageUrl  String?
+  createdAt DateTime @default(now())
 }
 
 model AIRequest {
@@ -151,6 +187,13 @@ model VideoPreference {
   cameraEnabled  Boolean @default(false)
   micEnabled     Boolean @default(false)
   blurBackground Boolean @default(true)
+}
+
+model DisclaimerAcceptance {
+  id         String   @id @default(uuid())
+  userId     String   @unique
+  user       User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  acceptedAt DateTime @default(now())
 }
 
 model Note {

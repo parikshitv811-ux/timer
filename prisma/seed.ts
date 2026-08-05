@@ -3,7 +3,7 @@ import { PrismaClient } from '@prisma/client';
 const prisma = new PrismaClient();
 
 async function main() {
-  console.log('Seeding ChronoForm Social Ecosystem Database...');
+  console.log('Seeding ChronoForm Real Social Ecosystem Database...');
 
   // 1. Seed Achievements
   const achievements = [
@@ -39,19 +39,22 @@ async function main() {
     });
   }
 
-  // 3. Seed Demo Users & Profile
-  const mainUser = await prisma.user.upsert({
-    where: { email: 'architect@chronoform.io' },
+  // 3. Seed Real User Profiles
+  const rahulUser = await prisma.user.upsert({
+    where: { username: 'codingrahul' },
     update: {},
     create: {
-      email: 'architect@chronoform.io',
-      username: 'ConstructivistArchitect',
-      name: 'Constructivist Architect',
+      email: 'rahul@chronoform.io',
+      username: 'codingrahul',
+      name: 'Rahul Sharma',
+      country: 'India 🇮🇳',
+      studyCategory: 'Engineering Student',
+      currentGoal: 'Preparing for GATE Exam',
       profile: {
         create: {
-          bio: 'Building virtual focus worlds inspired by Constructivist design and 1970s graphics.',
-          streakDays: 12,
-          pomodorosCount: 42,
+          bio: 'CS Student specializing in system architecture & GATE prep.',
+          streakDays: 14,
+          pomodorosCount: 52,
         },
       },
       settings: {
@@ -63,7 +66,27 @@ async function main() {
     },
   });
 
-  console.log(`Database seeded successfully!`);
+  const alexUser = await prisma.user.upsert({
+    where: { username: 'alexdesigner' },
+    update: {},
+    create: {
+      email: 'alex@chronoform.io',
+      username: 'alexdesigner',
+      name: 'Alex Miller',
+      country: 'United States 🇺🇸',
+      studyCategory: 'UI/UX Designer',
+      currentGoal: 'Designing Brutalist Interfaces',
+      profile: {
+        create: {
+          bio: 'Typography enthusiast & product designer.',
+          streakDays: 28,
+          pomodorosCount: 94,
+        },
+      },
+    },
+  });
+
+  console.log(`Real social database seeded successfully for @codingrahul and @alexdesigner!`);
 }
 
 main()
