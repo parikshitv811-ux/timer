@@ -15,7 +15,7 @@ export async function GET() {
 export async function POST(request: Request) {
   try {
     const body = await request.json();
-    const { userId, title, priority, tag, estimatedCycles, notes } = body;
+    const { userId, title, priority, tag, estimatedPomodoros, notes } = body;
 
     const task = await prisma.task.create({
       data: {
@@ -23,7 +23,7 @@ export async function POST(request: Request) {
         title,
         priority: priority || 'MEDIUM',
         tag: tag || 'General',
-        estimatedCycles: estimatedCycles || 1,
+        estimatedPomodoros: estimatedPomodoros || 1,
         notes: notes || null,
       },
     });

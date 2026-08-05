@@ -8,20 +8,27 @@ generator client {
 }
 
 model User {
-  id            String          @id @default(uuid())
-  email         String          @unique
-  name          String?
-  passwordHash  String?
-  avatarUrl     String?
-  createdAt     DateTime        @default(now())
-  updatedAt     DateTime        @updatedAt
-  profile       Profile?
-  settings      UserSetting?
-  sessions      TimerSession[]
-  tasks         Task[]
-  notes         Note[]
-  achievements  UserAchievement[]
-  statistics    FocusStatistic[]
+  id              String             @id @default(uuid())
+  email           String             @unique
+  username        String             @unique
+  name            String?
+  avatarUrl       String?
+  createdAt       DateTime           @default(now())
+  updatedAt       DateTime           @updatedAt
+  profile         Profile?
+  settings        UserSetting?
+  sessions        TimerSession[]
+  pomodoroHistory PomodoroHistory[]
+  tasks           Task[]
+  notes           Note[]
+  achievements    UserAchievement[]
+  roomMembers     RoomMember[]
+  messages        Message[]
+  friendships     Friendship[]       @relation("UserFriends")
+  friendOf        Friendship[]       @relation("FriendUsers")
+  posters         Poster[]
+  aiRequests      AIRequest[]
+  videoPref       VideoPreference?
 }
 
 model Profile {
@@ -32,13 +39,14 @@ model Profile {
   timezone     String   @default("UTC")
   streakDays   Int      @default(0)
   totalFocusMs BigInt   @default(0)
+  pomodorosCount Int    @default(0)
 }
 
 model TimerSession {
   id              String   @id @default(uuid())
   userId          String
   user            User     @relation(fields: [userId], references: [id], onDelete: Cascade)
-  mode            String   // WORK, BREAK
+  mode            String   // FOCUS, SHORT_BREAK, LONG_BREAK
   durationMinutes Int
   completed       Boolean  @default(true)
   taskTitle       String?
@@ -47,38 +55,102 @@ model TimerSession {
   @@index([userId, createdAt])
 }
 
-model FocusStatistic {
-  id             String   @id @default(uuid())
-  userId         String
-  user           User     @relation(fields: [userId], references: [id], onDelete: Cascade)
-  date           String   // YYYY-MM-DD
-  totalMinutes   Int      @default(0)
-  completedCount Int      @default(0)
-
-  @@unique([userId, date])
+model PomodoroHistory {
+  id         String   @id @default(uuid())
+  userId     String
+  user       User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  cycleIndex Int      @default(1)
+  mode       String   @default("FOCUS")
+  createdAt  DateTime @default(now())
 }
 
 model Task {
-  id              String    @id @default(uuid())
-  userId          String
-  user            User      @relation(fields: [userId], references: [id], onDelete: Cascade)
-  title           String
-  priority        String    @default("MEDIUM") // HIGH, MEDIUM, LOW
-  tag             String    @default("General")
-  notes           String?
-  estimatedCycles Int       @default(1)
-  completedCycles Int       @default(0)
-  completed       Boolean   @default(false)
-  createdAt       DateTime  @default(now())
-  updatedAt       DateTime  @updatedAt
-  tags            TaskTag[]
+  id                 String   @id @default(uuid())
+  userId             String
+  user               User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  title              String
+  priority           String   @default("MEDIUM")
+  tag                String   @default("General")
+  notes              String?
+  estimatedPomodoros Int      @default(1)
+  completedPomodoros Int      @default(0)
+  completed          Boolean  @default(false)
+  createdAt          DateTime @default(now())
+  updatedAt          DateTime @updatedAt
 }
 
-model TaskTag {
-  id     String @id @default(uuid())
-  taskId String
-  task   Task   @relation(fields: [taskId], references: [id], onDelete: Cascade)
-  name   String
+model Room {
+  id          String       @id @default(uuid())
+  name        String
+  category    String       // STUDY, CODING, EXAM, CREATIVE, WRITING, NIGHT
+  description String?
+  isPrivate   Boolean      @default(false)
+  roomCode    String?      @unique
+  createdAt   DateTime     @default(now())
+  members     RoomMember[]
+  messages    Message[]
+}
+
+model RoomMember {
+  id        String   @id @default(uuid())
+  roomId    String
+  room      Room     @relation(fields: [roomId], references: [id], onDelete: Cascade)
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  status    String   @default("FOCUSING") // FOCUSING, BREAK, IDLE
+  deskNumber Int?
+  joinedAt  DateTime @default(now())
+
+  @@unique([roomId, userId])
+}
+
+model Friendship {
+  id        String   @id @default(uuid())
+  userId    String
+  user      User     @relation("UserFriends", fields: [userId], references: [id], onDelete: Cascade)
+  friendId  String
+  friend    User     @relation("FriendUsers", fields: [friendId], references: [id], onDelete: Cascade)
+  status    String   @default("ACCEPTED") // PENDING, ACCEPTED
+  createdAt DateTime @default(now())
+
+  @@unique([userId, friendId])
+}
+
+model Message {
+  id        String   @id @default(uuid())
+  roomId    String
+  room      Room     @relation(fields: [roomId], references: [id], onDelete: Cascade)
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  content   String
+  createdAt DateTime @default(now())
+}
+
+model Poster {
+  id         String   @id @default(uuid())
+  userId     String
+  user       User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  theme      String   // constructivist, retro70s, minimal, cyber, paper
+  imageUrl   String?
+  createdAt  DateTime @default(now())
+}
+
+model AIRequest {
+  id        String   @id @default(uuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  prompt    String
+  response  String
+  createdAt DateTime @default(now())
+}
+
+model VideoPreference {
+  id             String  @id @default(uuid())
+  userId         String  @unique
+  user           User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+  cameraEnabled  Boolean @default(false)
+  micEnabled     Boolean @default(false)
+  blurBackground Boolean @default(true)
 }
 
 model Note {
@@ -88,7 +160,6 @@ model Note {
   title     String
   content   String
   createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
 }
 
 model Achievement {
@@ -120,12 +191,4 @@ model UserSetting {
   autoStartBreaks Boolean  @default(true)
   autoStartWork   Boolean  @default(false)
   loopMode        Boolean  @default(false)
-}
-
-model TimerPreset {
-  id           String @id @default(uuid())
-  name         String
-  workMinutes  Int
-  breakMinutes Int
-  description  String
 }

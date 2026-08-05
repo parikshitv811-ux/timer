@@ -18,7 +18,7 @@ export const TaskManager: React.FC = () => {
   const [title, setTitle] = useState('');
   const [priority, setPriority] = useState<'HIGH' | 'MEDIUM' | 'LOW'>('MEDIUM');
   const [tag, setTag] = useState('Design');
-  const [estimatedCycles, setEstimatedCycles] = useState(2);
+  const [estimatedPomodoros, setEstimatedPomodoros] = useState(2);
   const [notes, setNotes] = useState('');
   const [filter, setFilter] = useState<'ALL' | 'ACTIVE' | 'COMPLETED'>('ALL');
 
@@ -29,7 +29,7 @@ export const TaskManager: React.FC = () => {
       title: title.trim(),
       priority,
       tag: tag.trim() || 'General',
-      estimatedCycles: Math.max(1, estimatedCycles),
+      estimatedPomodoros: Math.max(1, estimatedPomodoros),
       notes: notes.trim(),
     });
     setTitle('');
@@ -83,7 +83,7 @@ export const TaskManager: React.FC = () => {
             <span>CONSTRUCTIVIST TASK MACHINE</span>
           </h2>
           <p className="font-mono text-xs text-[var(--text-primary)] opacity-80 uppercase">
-            Organize high-priority tasks and link them directly to your focus timer.
+            Organize high-priority tasks and assign estimated Pomodoros.
           </p>
         </div>
         <div className="flex gap-2">
@@ -117,7 +117,7 @@ export const TaskManager: React.FC = () => {
               type="text"
               value={title}
               onChange={(e) => setTitle(e.target.value)}
-              placeholder="e.g. Implement Web Audio Synthesizer"
+              placeholder="e.g. Build Portfolio Website Framework"
               className="w-full p-2.5 font-mono text-sm bg-[var(--card-bg)] border-2 border-[var(--border-color)] outline-none focus:border-[var(--accent-primary)] text-[var(--text-primary)]"
               required
             />
@@ -137,13 +137,13 @@ export const TaskManager: React.FC = () => {
           </div>
 
           <div>
-            <label className="block font-mono text-[10px] font-bold uppercase mb-1">Est. Cycles (25m)</label>
+            <label className="block font-mono text-[10px] font-bold uppercase mb-1">Est. Pomodoros (🍅)</label>
             <input
               type="number"
               min="1"
               max="20"
-              value={estimatedCycles}
-              onChange={(e) => setEstimatedCycles(parseInt(e.target.value) || 1)}
+              value={estimatedPomodoros}
+              onChange={(e) => setEstimatedPomodoros(parseInt(e.target.value) || 1)}
               className="w-full p-2.5 font-mono text-sm bg-[var(--card-bg)] border-2 border-[var(--border-color)] outline-none focus:border-[var(--accent-primary)] text-[var(--text-primary)] font-bold text-center"
             />
           </div>
@@ -226,7 +226,7 @@ export const TaskManager: React.FC = () => {
                       </span>
                       <span className="flex items-center gap-1">
                         <Target className="w-3 h-3 text-[var(--accent-primary)]" />
-                        {t.completedCycles} / {t.estimatedCycles} Cycles
+                        🍅 {t.completedPomodoros} / {t.estimatedPomodoros} Pomodoros
                       </span>
                     </div>
                   </div>

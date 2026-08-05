@@ -3,8 +3,32 @@ import { persist } from 'zustand/middleware';
 import { soundEngine } from './audioEngine';
 import { TIMER_PRESETS } from './presets';
 
-export type TimerMode = 'WORK' | 'BREAK' | 'READY';
+export type PomodoroState = 'IDLE' | 'FOCUS' | 'SHORT_BREAK' | 'LONG_BREAK' | 'COMPLETED';
 export type ThemeName = 'constructivism' | 'retro70s' | 'brutalist' | 'minimalDark' | 'paperPoster' | 'swiss' | 'experimental' | 'light';
+
+export interface RoomMemberState {
+  id: string;
+  name: string;
+  avatar: string;
+  status: 'FOCUSING' | 'BREAK' | 'IDLE';
+  completedPomodoros: number;
+  deskNumber?: number;
+}
+
+export interface RoomMessage {
+  id: string;
+  senderName: string;
+  content: string;
+  timestamp: string;
+}
+
+export interface FriendActivity {
+  id: string;
+  friendName: string;
+  avatar: string;
+  action: string;
+  timestamp: string;
+}
 
 export interface TaskItem {
   id: string;
@@ -12,8 +36,8 @@ export interface TaskItem {
   priority: 'HIGH' | 'MEDIUM' | 'LOW';
   tag: string;
   notes?: string;
-  estimatedCycles: number;
-  completedCycles: number;
+  estimatedPomodoros: number;
+  completedPomodoros: number;
   completed: boolean;
   createdAt: string;
 }
@@ -26,7 +50,17 @@ export interface FocusSessionRecord {
   taskTitle?: string;
 }
 
-interface AppState {
+interface EcosystemState {
+  // User & Social Profile
+  username: string;
+  avatarUrl: string;
+  streakDays: number;
+  dailyGoalPomodoros: number;
+  pomodorosCompletedToday: number;
+  weeklyFocusHours: number;
+  friends: { id: string; name: string; avatar: string; pomodorosToday: number; isOnline: boolean }[];
+  friendActivity: FriendActivity[];
+
   // Theme & Layout
   theme: ThemeName;
   setTheme: (theme: ThemeName) => void;
@@ -37,8 +71,9 @@ interface AppState {
   isIdleScreensaver: boolean;
   setIdleScreensaver: (idle: boolean) => void;
 
-  // Timer Core
-  mode: TimerMode;
+  // Pomodoro Timer Engine
+  pomodoroState: PomodoroState;
+  cycleCount: number; // 1 to 4
   timeRemaining: number;
   initialDuration: number;
   isRunning: boolean;
@@ -49,18 +84,36 @@ interface AppState {
   activePresetId: string;
   activeTaskId: string | null;
 
+  // Virtual Focus Rooms & Library
+  activeRoomId: string | null;
+  currentRoomName: string | null;
+  roomMembers: RoomMemberState[];
+  roomMessages: RoomMessage[];
+  assignedDeskId: number | null;
+  isPrivatePresence: boolean;
+
+  // Video Coworking (WebRTC)
+  isCameraOn: boolean;
+  isMicOn: boolean;
+  blurBackground: boolean;
+
   // Audio Settings
   alarmSound: 'bell' | 'chime' | 'click' | 'digital';
   alarmVolume: number;
   isMuted: boolean;
   ambientVolumes: Record<string, number>;
 
+  // AI Focus Coach
+  aiRequestsUsedToday: number;
+  aiRecommendation: string;
+  aiWeeklyReport: { summary: string; strongestDay: string; focusScore: number };
+
   // Tasks & Analytics
   tasks: TaskItem[];
   focusHistory: FocusSessionRecord[];
 
-  // Actions
-  setMode: (mode: TimerMode) => void;
+  // Timer Actions
+  setPomodoroState: (state: PomodoroState) => void;
   startTimer: () => void;
   pauseTimer: () => void;
   resetTimer: () => void;
@@ -75,20 +128,51 @@ interface AppState {
   toggleMute: () => void;
   setAmbientVolume: (soundId: string, volume: number) => void;
 
+  // Room & Library Actions
+  joinRoom: (roomId: string, roomName: string) => void;
+  leaveRoom: () => void;
+  sendRoomMessage: (content: string) => void;
+  assignDesk: (deskId: number | null) => void;
+  togglePrivatePresence: () => void;
+  toggleCamera: () => void;
+  toggleMic: () => void;
+
   // Task Actions
-  addTask: (task: Omit<TaskItem, 'id' | 'createdAt' | 'completedCycles' | 'completed'>) => void;
+  addTask: (task: Omit<TaskItem, 'id' | 'createdAt' | 'completedPomodoros' | 'completed'>) => void;
   toggleTaskCompleted: (id: string) => void;
   deleteTask: (id: string) => void;
   setActiveTask: (id: string | null) => void;
 
-  // Analytics Export/Import
+  // AI Coach Actions
+  requestAIAnalysis: () => void;
+
+  // Session Logging
   logCompletedSession: (durationMinutes: number, mode: string) => void;
   clearHistory: () => void;
 }
 
-export const useAppStore = create<AppState>()(
+export const useAppStore = create<EcosystemState>()(
   persist(
     (set, get) => ({
+      username: 'ConstructivistArchitect',
+      avatarUrl: '/avatars/architect.png',
+      streakDays: 12,
+      dailyGoalPomodoros: 8,
+      pomodorosCompletedToday: 3,
+      weeklyFocusHours: 18.5,
+
+      friends: [
+        { id: 'f-1', name: 'Rahul S.', avatar: '👨‍💻', pomodorosToday: 6, isOnline: true },
+        { id: 'f-2', name: 'Alex M.', avatar: '👩‍🎨', pomodorosToday: 4, isOnline: true },
+        { id: 'f-3', name: 'Sarah K.', avatar: '📚', pomodorosToday: 8, isOnline: false },
+      ],
+
+      friendActivity: [
+        { id: 'fa-1', friendName: 'Rahul S.', avatar: '👨‍💻', action: 'completed 🍅 6 Pomodoros in Coding Room', timestamp: '10m ago' },
+        { id: 'fa-2', friendName: 'Alex M.', avatar: '👩‍🎨', action: 'joined Creative Room', timestamp: '25m ago' },
+        { id: 'fa-3', friendName: 'Sarah K.', avatar: '📚', action: 'reached 30-Day Focus Streak', timestamp: '2h ago' },
+      ],
+
       theme: 'constructivism',
       setTheme: (theme) => set({ theme }),
       isCommandPaletteOpen: false,
@@ -98,42 +182,69 @@ export const useAppStore = create<AppState>()(
       isIdleScreensaver: false,
       setIdleScreensaver: (idle) => set({ isIdleScreensaver: idle }),
 
-      mode: 'WORK',
+      pomodoroState: 'FOCUS',
+      cycleCount: 2,
       timeRemaining: 25 * 60,
       initialDuration: 25 * 60,
       isRunning: false,
       loopMode: false,
       autoStartBreaks: true,
       autoStartWork: false,
-      completedSessions: 0,
+      completedSessions: 42,
       activePresetId: 'classic',
-      activeTaskId: null,
+      activeTaskId: 't-1',
+
+      activeRoomId: null,
+      currentRoomName: null,
+      roomMembers: [
+        { id: 'rm-1', name: 'Rahul S.', avatar: '👨‍💻', status: 'FOCUSING', completedPomodoros: 4, deskNumber: 14 },
+        { id: 'rm-2', name: 'Alex M.', avatar: '👩‍🎨', status: 'FOCUSING', completedPomodoros: 3, deskNumber: 15 },
+        { id: 'rm-3', name: 'Sarah K.', avatar: '📚', status: 'BREAK', completedPomodoros: 6, deskNumber: 16 },
+      ],
+      roomMessages: [
+        { id: 'msg-1', senderName: 'Rahul S.', content: 'Welcome to the Deep Work Library! Let’s crush this session 🍅', timestamp: '12:30' },
+        { id: 'msg-2', senderName: 'Alex M.', content: 'Focus music is on point today 🔥', timestamp: '12:32' },
+      ],
+      assignedDeskId: 14,
+      isPrivatePresence: false,
+
+      isCameraOn: false,
+      isMicOn: false,
+      blurBackground: true,
 
       alarmSound: 'bell',
       alarmVolume: 0.8,
       isMuted: false,
       ambientVolumes: {},
 
+      aiRequestsUsedToday: 1,
+      aiRecommendation: 'Complete your hardest task before 11 AM while cognitive energy is at peak level.',
+      aiWeeklyReport: {
+        summary: 'You accumulated 18.5 focus hours this week with an 88% completion rate.',
+        strongestDay: 'Tuesday',
+        focusScore: 92,
+      },
+
       tasks: [
         {
           id: 't-1',
-          title: 'Design Constructivist Layout Framework',
+          title: 'Build Portfolio Website Framework',
           priority: 'HIGH',
-          tag: 'Design',
-          notes: 'Giant kinetic typography and bold geometric composition',
-          estimatedCycles: 3,
-          completedCycles: 1,
+          tag: 'Development',
+          notes: 'Constructivist layout with kinetic typography',
+          estimatedPomodoros: 5,
+          completedPomodoros: 2,
           completed: false,
           createdAt: new Date().toISOString(),
         },
         {
           id: 't-2',
-          title: 'Synthesize Web Audio Ambient Channels',
+          title: 'Review System Architecture Docs',
           priority: 'MEDIUM',
-          tag: 'Audio',
-          notes: 'Rain, Vinyl crackle, and Ocean waves synth generator',
-          estimatedCycles: 2,
-          completedCycles: 2,
+          tag: 'Research',
+          notes: 'WebRTC video grid & virtual library desks',
+          estimatedPomodoros: 3,
+          completedPomodoros: 3,
           completed: true,
           createdAt: new Date().toISOString(),
         },
@@ -144,32 +255,21 @@ export const useAppStore = create<AppState>()(
           id: 'h-1',
           timestamp: new Date(Date.now() - 3600000 * 24).toISOString(),
           durationMinutes: 25,
-          mode: 'WORK',
-          taskTitle: 'Synthesize Web Audio Ambient Channels',
+          mode: 'FOCUS',
+          taskTitle: 'Build Portfolio Website Framework',
         },
         {
           id: 'h-2',
           timestamp: new Date(Date.now() - 3600000 * 5).toISOString(),
           durationMinutes: 50,
-          mode: 'WORK',
-          taskTitle: 'Design Constructivist Layout Framework',
+          mode: 'FOCUS',
+          taskTitle: 'Review System Architecture Docs',
         },
       ],
 
-      setMode: (mode) => {
-        const state = get();
-        let duration = 25 * 60;
-        if (mode === 'BREAK') {
-          const currentPreset = TIMER_PRESETS.find((p) => p.id === state.activePresetId);
-          duration = (currentPreset ? currentPreset.breakMinutes : 5) * 60;
-        } else if (mode === 'WORK') {
-          const currentPreset = TIMER_PRESETS.find((p) => p.id === state.activePresetId);
-          duration = (currentPreset ? currentPreset.workMinutes : 25) * 60;
-        }
-        set({ mode, timeRemaining: duration, initialDuration: duration, isRunning: false });
-      },
+      setPomodoroState: (pomodoroState) => set({ pomodoroState }),
 
-      startTimer: () => set({ isRunning: true }),
+      startTimer: () => set({ isRunning: true, pomodoroState: get().pomodoroState === 'IDLE' ? 'FOCUS' : get().pomodoroState }),
       pauseTimer: () => set({ isRunning: false }),
       resetTimer: () => {
         const state = get();
@@ -181,33 +281,57 @@ export const useAppStore = create<AppState>()(
         if (!state.isRunning) return;
 
         if (state.timeRemaining <= 1) {
-          // Alarm sound trigger
+          // Play alarm chime
           soundEngine.playAlarm(state.alarmSound);
 
-          const isWorkDone = state.mode === 'WORK';
-          const newCompleted = isWorkDone ? state.completedSessions + 1 : state.completedSessions;
+          const isFocusDone = state.pomodoroState === 'FOCUS';
+          const newCompleted = isFocusDone ? state.completedSessions + 1 : state.completedSessions;
+          const newTodayCount = isFocusDone ? state.pomodorosCompletedToday + 1 : state.pomodorosCompletedToday;
 
-          if (isWorkDone) {
-            state.logCompletedSession(Math.round(state.initialDuration / 60), 'WORK');
+          let nextState: PomodoroState = 'SHORT_BREAK';
+          let nextCycle = state.cycleCount;
+
+          if (isFocusDone) {
+            state.logCompletedSession(Math.round(state.initialDuration / 60), 'FOCUS');
             if (state.activeTaskId) {
               set((s) => ({
                 tasks: s.tasks.map((t) =>
-                  t.id === s.activeTaskId ? { ...t, completedCycles: t.completedCycles + 1 } : t
+                  t.id === s.activeTaskId ? { ...t, completedPomodoros: t.completedPomodoros + 1 } : t
                 ),
               }));
             }
+
+            // 4-Session Long Break Logic
+            if (state.cycleCount >= 4) {
+              nextState = 'LONG_BREAK';
+              nextCycle = 1;
+            } else {
+              nextState = 'SHORT_BREAK';
+              nextCycle = state.cycleCount + 1;
+            }
+          } else {
+            nextState = 'FOCUS';
           }
 
-          let nextMode: TimerMode = isWorkDone ? 'BREAK' : 'WORK';
           const preset = TIMER_PRESETS.find((p) => p.id === state.activePresetId);
-          const nextDuration = (isWorkDone ? (preset ? preset.breakMinutes : 5) : (preset ? preset.workMinutes : 25)) * 60;
-          const shouldAutoStart = isWorkDone ? state.autoStartBreaks : state.autoStartWork;
+          let nextDuration = 25 * 60;
+          if (nextState === 'SHORT_BREAK') {
+            nextDuration = (preset ? preset.breakMinutes : 5) * 60;
+          } else if (nextState === 'LONG_BREAK') {
+            nextDuration = 15 * 60;
+          } else {
+            nextDuration = (preset ? preset.workMinutes : 25) * 60;
+          }
+
+          const shouldAutoStart = isFocusDone ? state.autoStartBreaks : state.autoStartWork;
 
           set({
-            mode: nextMode,
+            pomodoroState: nextState,
+            cycleCount: nextCycle,
             timeRemaining: nextDuration,
             initialDuration: nextDuration,
             completedSessions: newCompleted,
+            pomodorosCompletedToday: newTodayCount,
             isRunning: shouldAutoStart || state.loopMode,
           });
         } else {
@@ -221,7 +345,7 @@ export const useAppStore = create<AppState>()(
         const durationSec = preset.workMinutes * 60;
         set({
           activePresetId: presetId,
-          mode: 'WORK',
+          pomodoroState: 'FOCUS',
           timeRemaining: durationSec,
           initialDuration: durationSec,
           isRunning: false,
@@ -232,7 +356,7 @@ export const useAppStore = create<AppState>()(
         const durationSec = Math.max(1, Math.min(minutes * 60, 24 * 3600));
         set({
           activePresetId: 'custom',
-          mode: 'WORK',
+          pomodoroState: 'FOCUS',
           timeRemaining: durationSec,
           initialDuration: durationSec,
           isRunning: false,
@@ -241,7 +365,11 @@ export const useAppStore = create<AppState>()(
 
       skipSession: () => {
         const state = get();
-        state.setMode(state.mode === 'WORK' ? 'BREAK' : 'WORK');
+        const nextMode = state.pomodoroState === 'FOCUS' ? 'SHORT_BREAK' : 'FOCUS';
+        state.setPomodoroState(nextMode);
+        const preset = TIMER_PRESETS.find((p) => p.id === state.activePresetId);
+        const duration = (nextMode === 'FOCUS' ? (preset ? preset.workMinutes : 25) : 5) * 60;
+        set({ timeRemaining: duration, initialDuration: duration, isRunning: false });
       },
 
       toggleLoopMode: () => set((s) => ({ loopMode: !s.loopMode })),
@@ -262,11 +390,34 @@ export const useAppStore = create<AppState>()(
         }));
       },
 
+      joinRoom: (roomId, roomName) =>
+        set({
+          activeRoomId: roomId,
+          currentRoomName: roomName,
+        }),
+
+      leaveRoom: () => set({ activeRoomId: null, currentRoomName: null }),
+
+      sendRoomMessage: (content) => {
+        const newMsg: RoomMessage = {
+          id: `msg-${Date.now()}`,
+          senderName: get().username,
+          content,
+          timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+        };
+        set((s) => ({ roomMessages: [...s.roomMessages, newMsg] }));
+      },
+
+      assignDesk: (deskId) => set({ assignedDeskId: deskId }),
+      togglePrivatePresence: () => set((s) => ({ isPrivatePresence: !s.isPrivatePresence })),
+      toggleCamera: () => set((s) => ({ isCameraOn: !s.isCameraOn })),
+      toggleMic: () => set((s) => ({ isMicOn: !s.isMicOn })),
+
       addTask: (taskData) => {
         const newTask: TaskItem = {
           ...taskData,
           id: `t-${Date.now()}`,
-          completedCycles: 0,
+          completedPomodoros: 0,
           completed: false,
           createdAt: new Date().toISOString(),
         };
@@ -286,6 +437,22 @@ export const useAppStore = create<AppState>()(
 
       setActiveTask: (id) => set({ activeTaskId: id }),
 
+      requestAIAnalysis: () => {
+        const state = get();
+        if (state.aiRequestsUsedToday >= 5) return;
+        const recommendations = [
+          'Complete your hardest task before 11 AM while cognitive energy is at peak level.',
+          'Your focus intensity drops after 3 consecutive sessions. Take a 15-minute long break.',
+          'Tuesday is your highest productivity day. Schedule deep work milestones for Tuesdays.',
+          'Switch to Deep Work preset (50/10) for your next programming cycle to achieve ultradian flow.',
+        ];
+        const nextRec = recommendations[state.aiRequestsUsedToday % recommendations.length];
+        set({
+          aiRequestsUsedToday: state.aiRequestsUsedToday + 1,
+          aiRecommendation: nextRec,
+        });
+      },
+
       logCompletedSession: (durationMinutes, mode) => {
         const state = get();
         const activeTask = state.tasks.find((t) => t.id === state.activeTaskId);
@@ -302,10 +469,12 @@ export const useAppStore = create<AppState>()(
       clearHistory: () => set({ focusHistory: [] }),
     }),
     {
-      name: 'chronoform-storage',
+      name: 'chronoform-ecosystem-storage',
       partialize: (state) => ({
         theme: state.theme,
         completedSessions: state.completedSessions,
+        streakDays: state.streakDays,
+        pomodorosCompletedToday: state.pomodorosCompletedToday,
         alarmSound: state.alarmSound,
         isMuted: state.isMuted,
         loopMode: state.loopMode,
@@ -313,6 +482,7 @@ export const useAppStore = create<AppState>()(
         autoStartWork: state.autoStartWork,
         tasks: state.tasks,
         focusHistory: state.focusHistory,
+        assignedDeskId: state.assignedDeskId,
       }),
     }
   )

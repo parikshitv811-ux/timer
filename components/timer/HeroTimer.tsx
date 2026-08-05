@@ -10,7 +10,7 @@ export const HeroTimer: React.FC = () => {
   const {
     timeRemaining,
     initialDuration,
-    mode,
+    pomodoroState,
     isRunning,
     completedSessions,
     activePresetId,
@@ -38,9 +38,9 @@ export const HeroTimer: React.FC = () => {
     const seconds = timeRemaining % 60;
     const formatted = `${String(minutes).padStart(2, '0')}:${String(seconds).padStart(2, '0')}`;
     const preset = TIMER_PRESETS.find((p) => p.id === activePresetId);
-    const modeLabel = mode === 'WORK' ? preset?.name || 'Deep Work' : 'Break';
+    const modeLabel = pomodoroState === 'FOCUS' ? preset?.name || 'Deep Work' : 'Break';
     document.title = `(${formatted}) ${modeLabel} — ChronoForm`;
-  }, [timeRemaining, mode, activePresetId]);
+  }, [timeRemaining, pomodoroState, activePresetId]);
 
   const minutes = Math.floor(timeRemaining / 60);
   const seconds = timeRemaining % 60;
@@ -67,7 +67,7 @@ export const HeroTimer: React.FC = () => {
         </div>
         <div className="px-4 py-1 bg-[var(--card-bg)] text-[var(--text-primary)] font-mono text-xs font-bold border-2 border-[var(--border-color)] shadow-[3px_3px_0px_var(--border-color)] flex items-center gap-1.5 uppercase">
           <Target className="w-4 h-4 text-[var(--accent-primary)]" />
-          <span>Sessions Completed: {completedSessions}</span>
+          <span>Completed: {completedSessions} Cycles</span>
         </div>
       </div>
 
@@ -75,7 +75,7 @@ export const HeroTimer: React.FC = () => {
       {activeTask && (
         <div className="mb-4 px-4 py-1.5 bg-[var(--accent-tertiary)] text-[var(--border-color)] font-mono text-xs font-extrabold uppercase border-2 border-[var(--border-color)] shadow-[4px_4px_0px_var(--border-color)] flex items-center gap-2">
           <CheckCircle className="w-4 h-4" />
-          <span>Focus Task: {activeTask.title} ({activeTask.completedCycles}/{activeTask.estimatedCycles} Cycles)</span>
+          <span>Focus Task: {activeTask.title} ({activeTask.completedPomodoros}/{activeTask.estimatedPomodoros} 🍅)</span>
         </div>
       )}
 
@@ -83,7 +83,7 @@ export const HeroTimer: React.FC = () => {
       <CircularProgressRing
         progressPercentage={progressPercentage}
         timeString={timeString}
-        modeLabel={mode === 'WORK' ? 'WORK FOCUS' : 'REST BREAK'}
+        modeLabel={pomodoroState === 'FOCUS' ? 'WORK FOCUS' : 'REST BREAK'}
         isRunning={isRunning}
       />
 

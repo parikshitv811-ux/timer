@@ -11,7 +11,7 @@ export const FullscreenFocusMode: React.FC = () => {
     setFullscreen,
     timeRemaining,
     initialDuration,
-    mode,
+    pomodoroState,
     isRunning,
     startTimer,
     pauseTimer,
@@ -74,7 +74,7 @@ export const FullscreenFocusMode: React.FC = () => {
         <CircularProgressRing
           progressPercentage={progressPercentage}
           timeString={timeString}
-          modeLabel={mode === 'WORK' ? 'DEEP CONCENTRATION' : 'REST INTERVAL'}
+          modeLabel={pomodoroState === 'FOCUS' ? 'DEEP CONCENTRATION' : 'REST INTERVAL'}
           isRunning={isRunning}
         />
 
