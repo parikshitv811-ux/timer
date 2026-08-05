@@ -1,0 +1,131 @@
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+model User {
+  id            String          @id @default(uuid())
+  email         String          @unique
+  name          String?
+  passwordHash  String?
+  avatarUrl     String?
+  createdAt     DateTime        @default(now())
+  updatedAt     DateTime        @updatedAt
+  profile       Profile?
+  settings      UserSetting?
+  sessions      TimerSession[]
+  tasks         Task[]
+  notes         Note[]
+  achievements  UserAchievement[]
+  statistics    FocusStatistic[]
+}
+
+model Profile {
+  id           String   @id @default(uuid())
+  userId       String   @unique
+  user         User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  bio          String?
+  timezone     String   @default("UTC")
+  streakDays   Int      @default(0)
+  totalFocusMs BigInt   @default(0)
+}
+
+model TimerSession {
+  id              String   @id @default(uuid())
+  userId          String
+  user            User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  mode            String   // WORK, BREAK
+  durationMinutes Int
+  completed       Boolean  @default(true)
+  taskTitle       String?
+  createdAt       DateTime @default(now())
+
+  @@index([userId, createdAt])
+}
+
+model FocusStatistic {
+  id             String   @id @default(uuid())
+  userId         String
+  user           User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  date           String   // YYYY-MM-DD
+  totalMinutes   Int      @default(0)
+  completedCount Int      @default(0)
+
+  @@unique([userId, date])
+}
+
+model Task {
+  id              String    @id @default(uuid())
+  userId          String
+  user            User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  title           String
+  priority        String    @default("MEDIUM") // HIGH, MEDIUM, LOW
+  tag             String    @default("General")
+  notes           String?
+  estimatedCycles Int       @default(1)
+  completedCycles Int       @default(0)
+  completed       Boolean   @default(false)
+  createdAt       DateTime  @default(now())
+  updatedAt       DateTime  @updatedAt
+  tags            TaskTag[]
+}
+
+model TaskTag {
+  id     String @id @default(uuid())
+  taskId String
+  task   Task   @relation(fields: [taskId], references: [id], onDelete: Cascade)
+  name   String
+}
+
+model Note {
+  id        String   @id @default(uuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  title     String
+  content   String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model Achievement {
+  id               String            @id
+  title            String
+  description      String
+  iconName         String
+  userAchievements UserAchievement[]
+}
+
+model UserAchievement {
+  id            String      @id @default(uuid())
+  userId        String
+  user          User        @relation(fields: [userId], references: [id], onDelete: Cascade)
+  achievementId String
+  achievement   Achievement @relation(fields: [achievementId], references: [id], onDelete: Cascade)
+  unlockedAt    DateTime    @default(now())
+
+  @@unique([userId, achievementId])
+}
+
+model UserSetting {
+  id              String   @id @default(uuid())
+  userId          String   @unique
+  user            User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  theme           String   @default("constructivism")
+  alarmSound      String   @default("bell")
+  alarmVolume     Float    @default(0.8)
+  autoStartBreaks Boolean  @default(true)
+  autoStartWork   Boolean  @default(false)
+  loopMode        Boolean  @default(false)
+}
+
+model TimerPreset {
+  id           String @id @default(uuid())
+  name         String
+  workMinutes  Int
+  breakMinutes Int
+  description  String
+}

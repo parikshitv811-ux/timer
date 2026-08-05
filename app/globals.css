@@ -1,0 +1,176 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --bg-primary: #F5E9D8;
+  --text-primary: #111111;
+  --accent-primary: #D62828;
+  --accent-secondary: #D94E28;
+  --accent-tertiary: #F4B400;
+  --card-bg: #EFE3D3;
+  --border-color: #111111;
+}
+
+/* Theme Mappings */
+.theme-constructivism {
+  --bg-primary: #F5E9D8;
+  --text-primary: #111111;
+  --accent-primary: #D62828;
+  --accent-secondary: #D94E28;
+  --accent-tertiary: #F4B400;
+  --card-bg: #EFE3D3;
+  --border-color: #111111;
+}
+
+.theme-retro70s {
+  --bg-primary: #F4B400;
+  --text-primary: #13293D;
+  --accent-primary: #D94E28;
+  --accent-secondary: #D62828;
+  --accent-tertiary: #13293D;
+  --card-bg: #F5E9D8;
+  --border-color: #13293D;
+}
+
+.theme-brutalist {
+  --bg-primary: #ECECEC;
+  --text-primary: #000000;
+  --accent-primary: #D62828;
+  --accent-secondary: #000000;
+  --accent-tertiary: #687864;
+  --card-bg: #FFFFFF;
+  --border-color: #000000;
+}
+
+.theme-minimalDark {
+  --bg-primary: #0D1B2A;
+  --text-primary: #F5E9D8;
+  --accent-primary: #CCFF00;
+  --accent-secondary: #00D2FF;
+  --accent-tertiary: #FF007A;
+  --card-bg: #13293D;
+  --border-color: #F5E9D8;
+}
+
+.theme-paperPoster {
+  --bg-primary: #EBE0CE;
+  --text-primary: #1C1917;
+  --accent-primary: #C2410C;
+  --accent-secondary: #B45309;
+  --accent-tertiary: #4D7C0F;
+  --card-bg: #DFD3BF;
+  --border-color: #1C1917;
+}
+
+.theme-swiss {
+  --bg-primary: #FFFFFF;
+  --text-primary: #000000;
+  --accent-primary: #FF0000;
+  --accent-secondary: #333333;
+  --accent-tertiary: #666666;
+  --card-bg: #F2F2F2;
+  --border-color: #000000;
+}
+
+.theme-experimental {
+  --bg-primary: #111111;
+  --text-primary: #F5E9D8;
+  --accent-primary: #FF007A;
+  --accent-secondary: #00D2FF;
+  --accent-tertiary: #CCFF00;
+  --card-bg: #1E1E1E;
+  --border-color: #CCFF00;
+}
+
+.theme-light {
+  --bg-primary: #FAF6F0;
+  --text-primary: #111111;
+  --accent-primary: #687864;
+  --accent-secondary: #D94E28;
+  --accent-tertiary: #13293D;
+  --card-bg: #EFE8DE;
+  --border-color: #111111;
+}
+
+body {
+  background-color: var(--bg-primary);
+  color: var(--text-primary);
+  font-family: var(--font-inter), sans-serif;
+  overflow-x: hidden;
+  transition: background-color 0.4s ease, color 0.4s ease;
+}
+
+/* Paper Grain Texture Filter Overlay */
+.paper-grain {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100vw;
+  height: 100vh;
+  pointer-events: none;
+  z-index: 999;
+  opacity: 0.28;
+  mix-blend-mode: overlay;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)'/%3E%3C/svg%3E");
+}
+
+/* Ink Bleed / Stamp Filter effect */
+.constructivist-stamp {
+  position: relative;
+  display: inline-block;
+  text-transform: uppercase;
+  letter-spacing: -0.04em;
+  text-shadow: 3px 3px 0px rgba(0, 0, 0, 0.15);
+}
+
+.constructivist-border {
+  border: 4px solid var(--border-color);
+  box-shadow: 6px 6px 0px var(--border-color);
+  transition: transform 0.15s cubic-bezier(0.2, 0, 0, 1), box-shadow 0.15s cubic-bezier(0.2, 0, 0, 1);
+}
+
+.constructivist-border:hover {
+  transform: translate(-2px, -2px);
+  box-shadow: 8px 8px 0px var(--border-color);
+}
+
+.constructivist-border:active {
+  transform: translate(2px, 2px);
+  box-shadow: 2px 2px 0px var(--border-color);
+}
+
+/* Diagonal composition banners */
+.diagonal-bar {
+  clip-path: polygon(0 0, 100% 10%, 100% 100%, 0 90%);
+}
+
+.diagonal-bar-reverse {
+  clip-path: polygon(0 10%, 100% 0, 100% 90%, 0 100%);
+}
+
+/* Halftone texture overlay utility */
+.halftone-overlay {
+  background-image: radial-gradient(var(--text-primary) 1.2px, transparent 1.2px);
+  background-size: 14px 14px;
+  opacity: 0.08;
+}
+
+/* Custom Scrollbar */
+::-webkit-scrollbar {
+  width: 12px;
+}
+
+::-webkit-scrollbar-track {
+  background: var(--bg-primary);
+  border-left: 2px solid var(--border-color);
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--accent-primary);
+  border: 2px solid var(--border-color);
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: var(--accent-secondary);
+}
