@@ -66,7 +66,7 @@ export interface FocusInviteItem {
 }
 
 interface EcosystemState {
-  // User & Social Profile
+  // User Profile
   username: string;
   displayName: string;
   avatarUrl: string;
@@ -77,10 +77,10 @@ interface EcosystemState {
   dailyGoalPomodoros: number;
   pomodorosCompletedToday: number;
   weeklyFocusHours: number;
+  
+  // Real Social Connections & Activities (Empty by default)
   friends: { id: string; name: string; avatar: string; pomodorosToday: number; isOnline: boolean }[];
   friendActivity: FriendActivity[];
-
-  // Social Connections & Invites
   friendRequests: FriendRequestItem[];
   focusInvites: FocusInviteItem[];
 
@@ -107,7 +107,7 @@ interface EcosystemState {
   activePresetId: string;
   activeTaskId: string | null;
 
-  // Virtual Focus Rooms & Library
+  // Rooms & Virtual Library
   activeRoomId: string | null;
   currentRoomName: string | null;
   roomMembers: RoomMemberState[];
@@ -115,12 +115,7 @@ interface EcosystemState {
   assignedDeskId: number | null;
   isPrivatePresence: boolean;
 
-  // Video Coworking (WebRTC)
-  isCameraOn: boolean;
-  isMicOn: boolean;
-  blurBackground: boolean;
-
-  // Professional Audio Settings
+  // Audio Settings
   alarmSound: 'bell' | 'bowl' | 'digital' | 'click' | 'beep';
   alarmVolume: number;
   isMuted: boolean;
@@ -161,14 +156,12 @@ interface EcosystemState {
   toggleMute: () => void;
   setAmbientVolume: (soundId: string, volume: number) => void;
 
-  // Room & Library Actions
+  // Room Actions
   joinRoom: (roomId: string, roomName: string) => void;
   leaveRoom: () => void;
   sendRoomMessage: (content: string) => void;
   assignDesk: (deskId: number | null) => void;
   togglePrivatePresence: () => void;
-  toggleCamera: () => void;
-  toggleMic: () => void;
 
   // Task Actions
   addTask: (task: Omit<TaskItem, 'id' | 'createdAt' | 'completedPomodoros' | 'completed'>) => void;
@@ -187,36 +180,22 @@ interface EcosystemState {
 export const useAppStore = create<EcosystemState>()(
   persist(
     (set, get) => ({
-      username: 'codingrahul',
-      displayName: 'Rahul Sharma',
-      avatarUrl: '👨‍💻',
-      country: 'India 🇮🇳',
-      studyCategory: 'Engineering Student',
-      currentGoal: 'Preparing for GATE Exam',
-      streakDays: 14,
+      username: 'focususer',
+      displayName: 'Focus User',
+      avatarUrl: '🎯',
+      country: 'Global 🌐',
+      studyCategory: 'General Productivity',
+      currentGoal: 'Deep Work Session',
+      streakDays: 0,
       dailyGoalPomodoros: 8,
-      pomodorosCompletedToday: 4,
-      weeklyFocusHours: 21.5,
+      pomodorosCompletedToday: 0,
+      weeklyFocusHours: 0,
 
-      friends: [
-        { id: 'f-1', name: 'Rahul Sharma', avatar: '👨‍💻', pomodorosToday: 6, isOnline: true },
-        { id: 'f-2', name: 'Alex Miller', avatar: '👩‍🎨', pomodorosToday: 4, isOnline: true },
-        { id: 'f-3', name: 'Sarah Khan', avatar: '📚', pomodorosToday: 8, isOnline: false },
-      ],
-
-      friendActivity: [
-        { id: 'fa-1', friendName: 'Rahul Sharma', avatar: '👨‍💻', action: 'completed 🍅 6 Pomodoros in Coding Room', timestamp: '10m ago' },
-        { id: 'fa-2', friendName: 'Alex Miller', avatar: '👩‍🎨', action: 'joined Creative Room', timestamp: '25m ago' },
-        { id: 'fa-3', friendName: 'Sarah Khan', avatar: '📚', action: 'reached 30-Day Focus Streak', timestamp: '2h ago' },
-      ],
-
-      friendRequests: [
-        { id: 'fr-1', senderUsername: 'alexdesigner', senderName: 'Alex Miller', avatar: '👩‍🎨', status: 'PENDING' },
-      ],
-
-      focusInvites: [
-        { id: 'fi-1', senderName: 'Alex Miller', roomId: 'r-coding', status: 'PENDING' },
-      ],
+      // Clean empty states - zero hardcoded fake users
+      friends: [],
+      friendActivity: [],
+      friendRequests: [],
+      focusInvites: [],
 
       theme: 'constructivism',
       setTheme: (theme) => set({ theme }),
@@ -228,34 +207,23 @@ export const useAppStore = create<EcosystemState>()(
       setIdleScreensaver: (idle) => set({ isIdleScreensaver: idle }),
 
       pomodoroState: 'FOCUS',
-      cycleCount: 2,
+      cycleCount: 1,
       timeRemaining: 25 * 60,
       initialDuration: 25 * 60,
       isRunning: false,
       loopMode: false,
       autoStartBreaks: true,
       autoStartWork: false,
-      completedSessions: 52,
+      completedSessions: 0,
       activePresetId: 'classic',
-      activeTaskId: 't-1',
+      activeTaskId: null,
 
       activeRoomId: null,
       currentRoomName: null,
-      roomMembers: [
-        { id: 'rm-1', name: 'Rahul Sharma', avatar: '👨‍💻', status: 'FOCUSING', completedPomodoros: 4, deskNumber: 14 },
-        { id: 'rm-2', name: 'Alex Miller', avatar: '👩‍🎨', status: 'FOCUSING', completedPomodoros: 3, deskNumber: 15 },
-        { id: 'rm-3', name: 'Sarah Khan', avatar: '📚', status: 'BREAK', completedPomodoros: 6, deskNumber: 16 },
-      ],
-      roomMessages: [
-        { id: 'msg-1', senderName: 'Rahul Sharma', content: 'Welcome to the Deep Work Library! Let’s crush this session 🍅', timestamp: '12:30' },
-        { id: 'msg-2', senderName: 'Alex Miller', content: 'Focus music is on point today 🔥', timestamp: '12:32' },
-      ],
-      assignedDeskId: 14,
+      roomMembers: [],
+      roomMessages: [],
+      assignedDeskId: null,
       isPrivatePresence: false,
-
-      isCameraOn: false,
-      isMicOn: false,
-      blurBackground: true,
 
       alarmSound: 'bell',
       alarmVolume: 0.8,
@@ -264,37 +232,16 @@ export const useAppStore = create<EcosystemState>()(
       selectedBreakSound: 'birds',
       ambientVolumes: {},
 
-      aiRequestsUsedToday: 1,
-      aiRecommendation: 'Complete your hardest GATE engineering task before 11 AM while cognitive energy is peak.',
+      aiRequestsUsedToday: 0,
+      aiRecommendation: 'Complete your highest priority task early in the day while cognitive energy is peak.',
       aiWeeklyReport: {
-        summary: 'You accumulated 21.5 focus hours this week with an 89% completion rate.',
+        summary: 'Your focus history shows steady productivity cadence.',
         strongestDay: 'Tuesday',
-        focusScore: 94,
+        focusScore: 88,
       },
 
-      tasks: [
-        {
-          id: 't-1',
-          title: 'Build Portfolio Website Framework',
-          priority: 'HIGH',
-          tag: 'Development',
-          notes: 'Constructivist layout with kinetic typography',
-          estimatedPomodoros: 5,
-          completedPomodoros: 2,
-          completed: false,
-          createdAt: new Date().toISOString(),
-        },
-      ],
-
-      focusHistory: [
-        {
-          id: 'h-1',
-          timestamp: new Date(Date.now() - 3600000 * 24).toISOString(),
-          durationMinutes: 25,
-          mode: 'FOCUS',
-          taskTitle: 'Build Portfolio Website Framework',
-        },
-      ],
+      tasks: [],
+      focusHistory: [],
 
       sendFriendRequest: (targetUsername) => {
         const newReq: FriendRequestItem = {
@@ -500,8 +447,6 @@ export const useAppStore = create<EcosystemState>()(
 
       assignDesk: (deskId) => set({ assignedDeskId: deskId }),
       togglePrivatePresence: () => set((s) => ({ isPrivatePresence: !s.isPrivatePresence })),
-      toggleCamera: () => set((s) => ({ isCameraOn: !s.isCameraOn })),
-      toggleMic: () => set((s) => ({ isMicOn: !s.isMicOn })),
 
       addTask: (taskData) => {
         const newTask: TaskItem = {
@@ -531,10 +476,9 @@ export const useAppStore = create<EcosystemState>()(
         const state = get();
         if (state.aiRequestsUsedToday >= 5) return;
         const recommendations = [
-          'Complete your hardest GATE engineering task before 11 AM while cognitive energy is peak.',
+          'Complete your highest priority task early in the day while cognitive energy is peak.',
           'Your focus intensity drops after 3 consecutive sessions. Take a 15-minute long break.',
           'Tuesday is your highest productivity day. Schedule deep work milestones for Tuesdays.',
-          'Switch to Deep Work preset (50/10) for your next programming cycle to achieve ultradian flow.',
         ];
         const nextRec = recommendations[state.aiRequestsUsedToday % recommendations.length];
         set({
@@ -559,7 +503,7 @@ export const useAppStore = create<EcosystemState>()(
       clearHistory: () => set({ focusHistory: [] }),
     }),
     {
-      name: 'chronoform-social-ecosystem-storage',
+      name: 'chronoform-authentic-store-v3',
       partialize: (state) => ({
         username: state.username,
         displayName: state.displayName,

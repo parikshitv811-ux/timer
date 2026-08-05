@@ -36,18 +36,17 @@ export const Navbar: React.FC = () => {
   } = useAppStore();
 
   const navItems = [
-    { href: '/', label: 'Dashboard', icon: Compass },
-    { href: '/timer', label: 'Timer', icon: Compass },
-    { href: '/messages', label: 'Messages', icon: MessageSquare },
-    { href: '/rooms', label: 'Rooms', icon: Users },
-    { href: '/friends', label: 'Friends', icon: Users },
-    { href: '/library', label: 'Library', icon: BookOpen },
-    { href: '/leaderboard', label: 'Leaderboard', icon: Award },
-    { href: '/posters', label: 'Posters', icon: ImageIcon },
-    { href: '/coach', label: 'AI Coach', icon: Bot },
-    { href: '/tasks', label: 'Tasks', icon: CheckSquare },
-    { href: '/analytics', label: 'Analytics', icon: BarChart2 },
-    { href: '/disclaimer', label: 'Disclaimer', icon: Shield },
+    { href: '/', label: 'Timer', tag: '✅', icon: Compass },
+    { href: '/tasks', label: 'Tasks', tag: '✅', icon: CheckSquare },
+    { href: '/analytics', label: 'Stats', tag: '✅', icon: BarChart2 },
+    { href: '/rooms', label: 'Rooms', tag: '🟡', icon: Users },
+    { href: '/friends', label: 'Friends', tag: '🟡', icon: Users },
+    { href: '/messages', label: 'Messages', tag: '🟡', icon: MessageSquare },
+    { href: '/library', label: 'Library', tag: '🟡', icon: BookOpen },
+    { href: '/leaderboard', label: 'Leaderboard', tag: '🔵', icon: Award },
+    { href: '/posters', label: 'Posters', tag: '🟡', icon: ImageIcon },
+    { href: '/coach', label: 'AI Coach', tag: '🟡', icon: Bot },
+    { href: '/disclaimer', label: 'Disclaimer', tag: '📜', icon: Shield },
   ];
 
   return (
@@ -102,7 +101,7 @@ const NavbarUI: React.FC<{
                 CHRONOFORM
               </span>
               <span className="font-mono text-[9px] uppercase font-bold text-[var(--accent-primary)] tracking-widest leading-none mt-1">
-                SOCIAL FOCUS ECOSYSTEM
+                TACTILE PRODUCTIVITY MACHINE
               </span>
             </div>
           </Link>
@@ -116,7 +115,7 @@ const NavbarUI: React.FC<{
                 <Link
                   key={item.href}
                   href={item.href}
-                  className={`px-3 py-1.5 font-mono text-xs font-bold uppercase border-2 transition-all flex items-center gap-1.5 whitespace-nowrap ${
+                  className={`px-2.5 py-1.5 font-mono text-xs font-bold uppercase border-2 transition-all flex items-center gap-1 whitespace-nowrap ${
                     isActive
                       ? 'bg-[var(--accent-primary)] text-[var(--bg-primary)] border-[var(--border-color)] shadow-[2px_2px_0px_var(--border-color)]'
                       : 'bg-transparent text-[var(--text-primary)] border-transparent hover:border-[var(--border-color)] hover:bg-[var(--card-bg)]'
@@ -124,6 +123,7 @@ const NavbarUI: React.FC<{
                 >
                   <Icon className="w-3.5 h-3.5" />
                   <span>{item.label}</span>
+                  <span className="text-[9px] opacity-75">{item.tag}</span>
                 </Link>
               );
             })}
