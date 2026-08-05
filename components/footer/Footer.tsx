@@ -22,7 +22,7 @@ export const Footer: React.FC = () => {
                 1. What is the Constructivist Pomodoro Method?
               </h4>
               <p className="font-mono text-xs leading-relaxed text-[var(--text-primary)]">
-                The Pomodoro Technique breaks work into focused 25-minute intervals separated by short 5-minute rest breaks. ChronoForm enhances this method with Soviet Constructivist visual clarity, kinetic countdown timers, and procedural Web Audio ambient soundscapes to maximize deep flow states.
+                The Pomodoro Technique breaks work into focused 25-minute intervals separated by short 5-minute rest breaks. ChronoForm enhances this method with Constructivist visual clarity, kinetic countdown timers, and high quality ambient audio to maximize deep flow states.
               </p>
             </div>
 
@@ -37,10 +37,10 @@ export const Footer: React.FC = () => {
 
             <div className="p-4 bg-[var(--bg-primary)] border-2 border-[var(--border-color)]">
               <h4 className="font-bebas text-xl uppercase text-[var(--accent-primary)] mb-2">
-                3. How do I use ambient audio synthesizer?
+                3. How do I use ambient audio control panel?
               </h4>
               <p className="font-mono text-xs leading-relaxed text-[var(--text-primary)]">
-                Click the "Sound" toggle in the top navbar or scroll to the Ambient Synthesizer. You can mix up to 12 procedural audio channels (Rain, Ocean, Cafe, Mechanical Keyboard, Vinyl Crackle) using individual volume sliders.
+                Click the "Sound" toggle in the top navbar or scroll to the Ambient Synthesizer. You can mix high quality focus audio channels (Rain, Ocean, Cafe, Mechanical Keyboard, Vinyl Crackle) using individual volume sliders.
               </p>
             </div>
 
@@ -68,9 +68,11 @@ export const Footer: React.FC = () => {
 
           <div className="flex flex-wrap items-center gap-4 font-mono text-xs font-bold uppercase">
             <Link href="/" className="hover:text-[var(--accent-primary)] underline">Home</Link>
-            <Link href="/tasks" className="hover:text-[var(--accent-primary)] underline">Tasks</Link>
-            <Link href="/analytics" className="hover:text-[var(--accent-primary)] underline">Analytics</Link>
-            <Link href="/posters" className="hover:text-[var(--accent-primary)] underline">Daily Poster</Link>
+            <Link href="/timer" className="hover:text-[var(--accent-primary)] underline">Timer</Link>
+            <Link href="/rooms" className="hover:text-[var(--accent-primary)] underline">Rooms</Link>
+            <Link href="/library" className="hover:text-[var(--accent-primary)] underline">Library</Link>
+            <Link href="/leaderboard" className="hover:text-[var(--accent-primary)] underline">Leaderboard</Link>
+            <Link href="/posters" className="hover:text-[var(--accent-primary)] underline">Posters</Link>
           </div>
         </div>
 

@@ -1,10 +1,10 @@
 'use client';
 
-import React, { useState, useEffect } from 'react';
+import React, { useState } from 'react';
 import { Quote, RefreshCw } from 'lucide-react';
 
 const CONSTRUCTIVIST_QUOTES = [
-  { text: 'Time is the material from which life is constructed.', author: 'Soviet Constructivist Manifesto (1921)' },
+  { text: 'Time is the material from which life is constructed.', author: 'Constructivist Manifesto (1921)' },
   { text: 'Form follows purpose; focus follows discipline.', author: 'Bauhaus Design Principles' },
   { text: 'Do not measure time; construct its quality.', author: 'El Lissitzky' },
   { text: 'Action creates the rhythm of progress.', author: 'Alexander Rodchenko' },

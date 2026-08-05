@@ -1,6 +1,6 @@
 import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
-import { soundEngine } from './audioEngine';
+import { audioManager } from './audio/AudioManager';
 import { TIMER_PRESETS } from './presets';
 
 export type PomodoroState = 'IDLE' | 'FOCUS' | 'SHORT_BREAK' | 'LONG_BREAK' | 'COMPLETED';
@@ -97,10 +97,12 @@ interface EcosystemState {
   isMicOn: boolean;
   blurBackground: boolean;
 
-  // Audio Settings
-  alarmSound: 'bell' | 'chime' | 'click' | 'digital';
+  // Professional Audio Settings
+  alarmSound: 'bell' | 'bowl' | 'digital' | 'click' | 'beep';
   alarmVolume: number;
   isMuted: boolean;
+  selectedFocusSound: string;
+  selectedBreakSound: string;
   ambientVolumes: Record<string, number>;
 
   // AI Focus Coach
@@ -124,7 +126,7 @@ interface EcosystemState {
   toggleLoopMode: () => void;
   toggleAutoStartBreaks: () => void;
   toggleAutoStartWork: () => void;
-  setAlarmSound: (sound: 'bell' | 'chime' | 'click' | 'digital') => void;
+  setAlarmSound: (sound: 'bell' | 'bowl' | 'digital' | 'click' | 'beep') => void;
   toggleMute: () => void;
   setAmbientVolume: (soundId: string, volume: number) => void;
 
@@ -215,6 +217,8 @@ export const useAppStore = create<EcosystemState>()(
       alarmSound: 'bell',
       alarmVolume: 0.8,
       isMuted: false,
+      selectedFocusSound: 'rain',
+      selectedBreakSound: 'birds',
       ambientVolumes: {},
 
       aiRequestsUsedToday: 1,
@@ -269,10 +273,21 @@ export const useAppStore = create<EcosystemState>()(
 
       setPomodoroState: (pomodoroState) => set({ pomodoroState }),
 
-      startTimer: () => set({ isRunning: true, pomodoroState: get().pomodoroState === 'IDLE' ? 'FOCUS' : get().pomodoroState }),
-      pauseTimer: () => set({ isRunning: false }),
+      startTimer: () => {
+        const state = get();
+        audioManager.initContext();
+        audioManager.playAmbience(state.selectedFocusSound, 'FOCUS');
+        set({ isRunning: true, pomodoroState: state.pomodoroState === 'IDLE' ? 'FOCUS' : state.pomodoroState });
+      },
+
+      pauseTimer: () => {
+        audioManager.pauseAmbience();
+        set({ isRunning: false });
+      },
+
       resetTimer: () => {
         const state = get();
+        audioManager.stopAmbience();
         set({ timeRemaining: state.initialDuration, isRunning: false });
       },
 
@@ -281,8 +296,10 @@ export const useAppStore = create<EcosystemState>()(
         if (!state.isRunning) return;
 
         if (state.timeRemaining <= 1) {
-          // Play alarm chime
-          soundEngine.playAlarm(state.alarmSound);
+          // Fade out ambience and trigger alert chime
+          audioManager.fadeOutAmbience(800).then(() => {
+            audioManager.playAlert(state.alarmSound);
+          });
 
           const isFocusDone = state.pomodoroState === 'FOCUS';
           const newCompleted = isFocusDone ? state.completedSessions + 1 : state.completedSessions;
@@ -324,6 +341,12 @@ export const useAppStore = create<EcosystemState>()(
           }
 
           const shouldAutoStart = isFocusDone ? state.autoStartBreaks : state.autoStartWork;
+
+          if (shouldAutoStart) {
+            const nextCategory = nextState === 'FOCUS' ? 'FOCUS' : 'BREAK';
+            const nextSound = nextState === 'FOCUS' ? state.selectedFocusSound : state.selectedBreakSound;
+            audioManager.playAmbience(nextSound, nextCategory);
+          }
 
           set({
             pomodoroState: nextState,
@@ -379,15 +402,13 @@ export const useAppStore = create<EcosystemState>()(
       setAlarmSound: (sound) => set({ alarmSound: sound }),
       toggleMute: () => {
         const newMute = !get().isMuted;
-        soundEngine.setMute(newMute);
+        audioManager.setMute(newMute);
         set({ isMuted: newMute });
       },
 
       setAmbientVolume: (soundId, volume) => {
-        soundEngine.setAmbientVolume(soundId, volume);
-        set((s) => ({
-          ambientVolumes: { ...s.ambientVolumes, [soundId]: volume },
-        }));
+        audioManager.setVolume(volume);
+        set({ alarmVolume: volume });
       },
 
       joinRoom: (roomId, roomName) =>
@@ -469,17 +490,17 @@ export const useAppStore = create<EcosystemState>()(
       clearHistory: () => set({ focusHistory: [] }),
     }),
     {
-      name: 'chronoform-ecosystem-storage',
+      name: 'chronoform-audio-ecosystem-storage',
       partialize: (state) => ({
         theme: state.theme,
         completedSessions: state.completedSessions,
         streakDays: state.streakDays,
         pomodorosCompletedToday: state.pomodorosCompletedToday,
         alarmSound: state.alarmSound,
+        alarmVolume: state.alarmVolume,
         isMuted: state.isMuted,
-        loopMode: state.loopMode,
-        autoStartBreaks: state.autoStartBreaks,
-        autoStartWork: state.autoStartWork,
+        selectedFocusSound: state.selectedFocusSound,
+        selectedBreakSound: state.selectedBreakSound,
         tasks: state.tasks,
         focusHistory: state.focusHistory,
         assignedDeskId: state.assignedDeskId,

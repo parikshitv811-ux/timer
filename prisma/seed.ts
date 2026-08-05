@@ -49,7 +49,7 @@ async function main() {
       name: 'Constructivist Architect',
       profile: {
         create: {
-          bio: 'Building virtual focus worlds inspired by Soviet Constructivism and 1970s graphics.',
+          bio: 'Building virtual focus worlds inspired by Constructivist design and 1970s graphics.',
           streakDays: 12,
           pomodorosCount: 42,
         },

@@ -42,11 +42,11 @@ const inter = Inter({
 export const metadata: Metadata = {
   title: 'ChronoForm — Constructivist & 1970s Retro Productivity Machine',
   description:
-    'An award-winning experimental web application combining Soviet Constructivism, 1970s Retro Futurism, Swiss Design, and Brutalist typography with a high-performance Pomodoro timer engine, ambient synthesizer, and focus analytics.',
+    'An award-winning experimental web application combining Constructivist typography, 1970s Retro Futurism, Swiss Design, and Brutalist aesthetics with a high-performance Pomodoro timer engine, audio ecosystem, and focus analytics.',
   manifest: '/manifest.json',
   openGraph: {
     title: 'ChronoForm — Constructivist Productivity Machine',
-    description: 'Experimental Pomodoro timer inspired by Soviet Constructivism and 1970s retro graphic design.',
+    description: 'Experimental Pomodoro timer inspired by Constructivist design and 1970s retro graphic design.',
     type: 'website',
   },
 };

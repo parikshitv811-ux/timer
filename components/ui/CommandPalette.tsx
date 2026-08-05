@@ -63,7 +63,7 @@ export const CommandPalette: React.FC = () => {
       icon: Sparkles,
       run: () => {
         selectPreset('classic');
-        router.push('/');
+        router.push('/timer');
       },
     },
     {
@@ -73,7 +73,7 @@ export const CommandPalette: React.FC = () => {
       icon: Sparkles,
       run: () => {
         selectPreset('deepwork');
-        router.push('/');
+        router.push('/timer');
       },
     },
     {
@@ -83,7 +83,7 @@ export const CommandPalette: React.FC = () => {
       icon: Sparkles,
       run: () => {
         selectPreset('flow');
-        router.push('/');
+        router.push('/timer');
       },
     },
     {
@@ -93,7 +93,7 @@ export const CommandPalette: React.FC = () => {
       icon: Sparkles,
       run: () => {
         selectPreset('coding');
-        router.push('/');
+        router.push('/timer');
       },
     },
     {
@@ -119,7 +119,7 @@ export const CommandPalette: React.FC = () => {
     },
     {
       id: 'theme-constructivism',
-      title: 'Theme: Soviet Constructivism',
+      title: 'Theme: Constructivist Design',
       category: 'Themes',
       icon: Palette,
       run: () => setTheme('constructivism'),
@@ -185,7 +185,7 @@ export const CommandPalette: React.FC = () => {
         <div className="max-h-96 overflow-y-auto p-2 divide-y-2 divide-[var(--border-color)]">
           {filtered.length === 0 ? (
             <div className="p-8 text-center font-mono text-sm uppercase opacity-70">
-              No matching Constructivist command found.
+              No matching command found.
             </div>
           ) : (
             filtered.map((action) => {

@@ -2,7 +2,7 @@
 
 > **"Time is the material from which life is constructed."**
 
-**ChronoForm** is an award-winning, high-performance web application and Pomodoro timer platform designed with a fusion of **Soviet Constructivism**, **1970s Retro Futurism**, **Swiss Typographic Design**, **Bauhaus Geometry**, and **Brutalist Web Aesthetics**.
+**ChronoForm** is an award-winning, high-performance web application and Pomodoro timer platform designed with a fusion of **Constructivist Design**, **1970s Retro Futurism**, **Swiss Typographic Design**, **Bauhaus Geometry**, and **Brutalist Web Aesthetics**.
 
 ---
 
@@ -32,14 +32,13 @@
    - Animated SVG circular geometric countdown dial + brutalist linear progress bar.
    - Synchronized browser title countdown: `(12:21) Deep Work — ChronoForm`.
 
-2. **Procedural Web Audio Synthesizer**:
-   - Zero external audio asset dependencies!
-   - 12 Ambient Channels: Rainfall, Ocean Waves, Deep Forest, Thunderstorm, Mountain Wind, Fireplace, Retro Cafe, Quiet Library, Mechanical Keyboard, Vinyl Crackle, White Noise, Pink Noise.
-   - Individual channel volume sliders & master mute button.
-   - Custom synthesized alarm chimes (Constructivist Bell, Vintage Chime, Mechanical Click, Digital Beep).
+2. **Professional Audio Engine**:
+   - Zero-distortion HTML5 Audio & Web Audio API AudioManager singleton.
+   - Real Ambience Tracks: Rain, Ocean Waves, Forest, Fireplace, Retro Cafe, Quiet Library, Mechanical Keyboard, Vinyl Crackle, White/Brown Noise.
+   - Custom synthesized alarm chimes (Pomodoro Bell, Meditation Bowl, Soft Digital, Wooden Click, Mechanical Beep).
 
 3. **Constructivist Task Manager**:
-   - Task CRUD with priority badges (High, Medium, Low), tags, notes, and cycle estimations.
+   - Task CRUD with priority badges (High, Medium, Low), tags, notes, and Pomodoro cycle estimations.
    - Link active tasks directly to your focus timer.
    - Export history to CSV and JSON formats.
 
@@ -73,15 +72,14 @@
 
 ```bash
 # 1. Install dependencies
-npm install
+bun install
 
 # 2. Setup Database & Seed Initial Data
-npx prisma generate
-npx prisma db push
-npm run db:seed
+bunx prisma db push
+bun prisma/seed.ts
 
 # 3. Start Development Server
-npm run dev
+bun run dev
 ```
 
 Open [http://localhost:3000](http://localhost:3000) in your browser.
@@ -93,7 +91,7 @@ Open [http://localhost:3000](http://localhost:3000) in your browser.
 - **Framework**: Next.js 14/15 App Router + React 18 + TypeScript
 - **Styling**: Tailwind CSS + Custom SVG Shaders & Noise Filters
 - **State Engine**: Zustand (Persisted client state)
-- **Audio Engine**: Web Audio API (Procedural sound synthesis)
+- **Audio Engine**: Professional `AudioManager` (HTML5 Audio + Web Audio API)
 - **Database & ORM**: Prisma ORM + SQLite / PostgreSQL
 - **Icons**: Lucide Icons
 - **Typography**: Anton, Bebas Neue, Space Grotesk, IBM Plex Mono, Inter
