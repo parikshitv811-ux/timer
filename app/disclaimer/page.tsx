@@ -4,7 +4,7 @@ import React, { useState } from 'react';
 import { Navbar } from '@/components/ui/Navbar';
 import { Footer } from '@/components/footer/Footer';
 import { useAppStore } from '@/lib/store';
-import { Shield, Check, AlertTriangle, FileText, Lock, CheckCircle2 } from 'lucide-react';
+import { Shield, Check, CheckCircle2 } from 'lucide-react';
 
 export default function DisclaimerPage() {
   const { theme } = useAppStore();
@@ -16,7 +16,7 @@ export default function DisclaimerPage() {
 
       <main className="w-full max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-8 flex-1">
         
-        {/* Header Poster Banner */}
+        {/* Header Banner */}
         <div className="p-8 bg-[var(--accent-primary)] text-[var(--bg-primary)] border-4 border-[var(--border-color)] shadow-[8px_8px_0px_var(--border-color)] mb-8">
           <div className="flex items-center justify-between border-b-4 border-current pb-4 mb-4">
             <span className="font-mono text-xs font-extrabold uppercase tracking-widest px-2 py-0.5 bg-[var(--bg-primary)] text-[var(--accent-primary)] border border-current">
@@ -30,127 +30,115 @@ export default function DisclaimerPage() {
             CHRONOFORM DISCLAIMER & USER RESPONSIBILITY NOTICE
           </h1>
           <p className="font-mono text-xs uppercase font-bold opacity-90 max-w-3xl">
-            Please read these terms carefully before participating in ChronoForm virtual focus rooms, video coworking, direct messaging, and community features.
+            Welcome to ChronoForm. ChronoForm is a productivity, focus, collaboration, and community platform designed to help users manage focused work sessions, organize tasks, build productivity habits, and optionally interact with other users. By accessing, creating an account, or using ChronoForm, you acknowledge that you have read, understood, and agreed to the following terms, limitations, and responsibilities.
           </p>
         </div>
 
-        {/* 15 Legal Notice Sections */}
+        {/* 15 Legal Sections */}
         <div className="space-y-6 text-[var(--text-primary)]">
           
-          {/* Section 1 */}
           <div className="p-6 bg-[var(--card-bg)] border-4 border-[var(--border-color)] shadow-[4px_4px_0px_var(--border-color)]">
             <h2 className="font-bebas text-2xl uppercase tracking-wider text-[var(--accent-primary)] mb-2">
-              1. GENERAL PURPOSE OF THE PLATFORM
+              1. PLATFORM PURPOSE
             </h2>
             <p className="font-mono text-xs leading-relaxed opacity-90">
-              ChronoForm is provided as a productivity and social focus tool created for personal time management, focus sessions, virtual coworking, and community learning. ChronoForm does not guarantee increased productivity, academic or professional success, or specific financial outcomes. Results vary from person to person.
+              ChronoForm is provided as a productivity and community tool. The platform may include features such as Pomodoro timers, focus sessions, productivity tracking, task management, virtual coworking, community interactions, messaging features, audio environments, and AI-assisted productivity features. ChronoForm does not guarantee increased productivity, better academic performance, professional success, financial improvement, or achievement of any specific goal.
             </p>
           </div>
 
-          {/* Section 2 */}
           <div className="p-6 bg-[var(--card-bg)] border-4 border-[var(--border-color)] shadow-[4px_4px_0px_var(--border-color)]">
             <h2 className="font-bebas text-2xl uppercase tracking-wider text-[var(--accent-primary)] mb-2">
-              2. USER GENERATED CONTENT
-            </h2>
-            <p className="font-mono text-xs leading-relaxed opacity-90 mb-2">
-              ChronoForm allows users to create, share, upload, or communicate through profiles, messages, focus rooms, comments, usernames, images, and audio/video channels.
-            </p>
-            <p className="font-mono text-xs font-bold uppercase text-[var(--accent-primary)]">
-              Users are solely responsible for their own actions, words, uploaded content, and interactions with other users.
-            </p>
-          </div>
-
-          {/* Section 3 */}
-          <div className="p-6 bg-[var(--card-bg)] border-4 border-[var(--border-color)] shadow-[4px_4px_0px_var(--border-color)]">
-            <h2 className="font-bebas text-2xl uppercase tracking-wider text-[var(--accent-primary)] mb-2">
-              3. USER INTERACTIONS AND ONLINE COMMUNICATION
+              2. USER RESPONSIBILITY
             </h2>
             <p className="font-mono text-xs leading-relaxed opacity-90">
-              Users understand that online identities may not always represent real-world identities. Users should exercise caution, avoid sharing sensitive personal data, passwords, or financial details with strangers, and are responsible for deciding who they communicate with.
+              Users are fully responsible for their account activity, communications, uploaded content, interactions with other users, and decisions while using the platform. Users agree not to use ChronoForm for illegal activities, harassment, abuse, threats, fraud, or unauthorized sharing of personal information.
             </p>
           </div>
 
-          {/* Section 4 */}
           <div className="p-6 bg-[var(--card-bg)] border-4 border-[var(--border-color)] shadow-[4px_4px_0px_var(--border-color)]">
             <h2 className="font-bebas text-2xl uppercase tracking-wider text-[var(--accent-primary)] mb-2">
-              4. VIDEO, AUDIO AND CAMERA FEATURES
+              3. USER GENERATED CONTENT
             </h2>
             <p className="font-mono text-xs leading-relaxed opacity-90">
-              Camera access requires explicit user permission. Users control when cameras and microphones are enabled. Users must not record, capture, or distribute another person's video or audio stream without express consent.
+              Users retain responsibility for all content they create, upload, or share through profiles, messages, images, focus room activity, or audio/video channels. ChronoForm does not guarantee that user content is accurate, complete, reliable, safe, appropriate, or legal.
             </p>
           </div>
 
-          {/* Section 5 */}
           <div className="p-6 bg-[var(--card-bg)] border-4 border-[var(--border-color)] shadow-[4px_4px_0px_var(--border-color)]">
             <h2 className="font-bebas text-2xl uppercase tracking-wider text-[var(--accent-primary)] mb-2">
-              5. SAFETY AND PRIVACY
+              4. COMMUNITY AND USER INTERACTIONS
             </h2>
             <p className="font-mono text-xs leading-relaxed opacity-90">
-              Users must protect their account credentials and report suspicious or harmful behavior. While moderation tools are provided, no online platform can guarantee complete protection against all risks.
+              Users understand that online identities may not always represent real-world identities. Users should use personal judgment when interacting online and avoid sharing passwords, financial information, or private documents. ChronoForm is not responsible for personal disagreements, misunderstandings, or offline interactions.
             </p>
           </div>
 
-          {/* Section 6 */}
           <div className="p-6 bg-[var(--card-bg)] border-4 border-[var(--border-color)] shadow-[4px_4px_0px_var(--border-color)]">
             <h2 className="font-bebas text-2xl uppercase tracking-wider text-[var(--accent-primary)] mb-2">
-              6. THIRD PARTY SERVICES
+              5. VIDEO, AUDIO AND COMMUNICATION FEATURES
             </h2>
             <p className="font-mono text-xs leading-relaxed opacity-90">
-              ChronoForm integrates authentication, database, cloud hosting, and WebRTC STUN/TURN infrastructure operated by independent providers according to their own terms.
+              Video calls and audio communication require explicit permissions. Users are responsible for protecting their privacy, respecting other users, and following applicable laws. Users must not record others without permission or share private conversations without consent.
             </p>
           </div>
 
-          {/* Section 7 */}
           <div className="p-6 bg-[var(--card-bg)] border-4 border-[var(--border-color)] shadow-[4px_4px_0px_var(--border-color)]">
             <h2 className="font-bebas text-2xl uppercase tracking-wider text-[var(--accent-primary)] mb-2">
-              7. NO PROFESSIONAL ADVICE
+              6. PRIVACY AND SECURITY
             </h2>
             <p className="font-mono text-xs leading-relaxed opacity-90">
-              Information provided through ChronoForm or the AI Focus Coach does not constitute medical, mental health, educational, or financial consultation.
+              Users are responsible for maintaining account security, using secure passwords, and avoiding account sharing. No online platform can guarantee complete protection from data breaches or technical failures.
             </p>
           </div>
 
-          {/* Section 8 */}
           <div className="p-6 bg-[var(--card-bg)] border-4 border-[var(--border-color)] shadow-[4px_4px_0px_var(--border-color)]">
             <h2 className="font-bebas text-2xl uppercase tracking-wider text-[var(--accent-primary)] mb-2">
-              8. PRODUCTIVITY AND HEALTH DISCLAIMER
+              7. THIRD-PARTY SERVICES
             </h2>
             <p className="font-mono text-xs leading-relaxed opacity-90">
-              ChronoForm encourages healthy work routines. Users should take appropriate physical breaks and avoid excessive screen time.
+              ChronoForm relies on third-party authentication, database, cloud hosting, analytics, and WebRTC STUN providers. ChronoForm is not responsible for third-party service outages or failures outside reasonable control.
             </p>
           </div>
 
-          {/* Section 9 to 15 */}
+          <div className="p-6 bg-[var(--card-bg)] border-4 border-[var(--border-color)] shadow-[4px_4px_0px_var(--border-color)]">
+            <h2 className="font-bebas text-2xl uppercase tracking-wider text-[var(--accent-primary)] mb-2">
+              8. AI FEATURES DISCLAIMER
+            </h2>
+            <p className="font-mono text-xs leading-relaxed opacity-90">
+              AI-generated suggestions, recommendations, and productivity insights are provided for assistance purposes only. Users should apply their own judgment and not rely on AI output as professional advice.
+            </p>
+          </div>
+
           <div className="p-6 bg-[var(--card-bg)] border-4 border-[var(--border-color)] shadow-[4px_4px_0px_var(--border-color)] space-y-4">
             <div>
-              <h3 className="font-bebas text-xl uppercase text-[var(--accent-primary)]">9. ACCOUNT TERMINATION</h3>
-              <p className="font-mono text-xs opacity-90">ChronoForm reserves the right to suspend accounts or restrict access in cases involving harassment, abuse, or platform misuse.</p>
+              <h3 className="font-bebas text-xl uppercase text-[var(--accent-primary)]">9. HEALTH AND PRODUCTIVITY DISCLAIMER</h3>
+              <p className="font-mono text-xs opacity-90">ChronoForm encourages healthy productivity habits. Users should take appropriate breaks and avoid excessive screen time. ChronoForm does not provide medical or mental health advice.</p>
             </div>
 
             <div>
               <h3 className="font-bebas text-xl uppercase text-[var(--accent-primary)]">10. PLATFORM AVAILABILITY</h3>
-              <p className="font-mono text-xs opacity-90">The platform is provided on an "as available" basis without guarantees of continuous uninterrupted access.</p>
+              <p className="font-mono text-xs opacity-90">ChronoForm is provided on an "as available" basis without guarantees of continuous uninterrupted access.</p>
             </div>
 
             <div>
-              <h3 className="font-bebas text-xl uppercase text-[var(--accent-primary)]">11. EXPERIMENTAL PROJECT NOTICE</h3>
-              <p className="font-mono text-xs opacity-90">ChronoForm includes experimental community, WebRTC, and AI features that may evolve or update over time.</p>
+              <h3 className="font-bebas text-xl uppercase text-[var(--accent-primary)]">11. EXPERIMENTAL FEATURES</h3>
+              <p className="font-mono text-xs opacity-90">Experimental community, WebRTC, and AI features are used at user discretion and may evolve over time.</p>
             </div>
 
             <div>
-              <h3 className="font-bebas text-xl uppercase text-[var(--accent-primary)]">12. LIMITATION OF LIABILITY & INDEMNIFICATION</h3>
-              <p className="font-mono text-xs opacity-90">To the maximum extent permitted by law, ChronoForm and its developers are not liable for user misconduct, lost data, or missed deadlines.</p>
+              <h3 className="font-bebas text-xl uppercase text-[var(--accent-primary)]">12. LIMITATION OF LIABILITY & 13. INDEMNIFICATION</h3>
+              <p className="font-mono text-xs opacity-90">To the maximum extent permitted by law, ChronoForm and its developers are not liable for user actions, content, lost data, or missed deadlines. Users agree to protect and hold harmless ChronoForm from platform misuse.</p>
             </div>
 
             <div>
-              <h3 className="font-bebas text-xl uppercase text-[var(--accent-primary)]">13. ACCEPTANCE OF RISK & REPORTING</h3>
-              <p className="font-mono text-xs opacity-90">By accessing ChronoForm, you voluntarily accept these terms and agree to use the platform responsibly.</p>
+              <h3 className="font-bebas text-xl uppercase text-[var(--accent-primary)]">14. ACCEPTANCE OF RISK & 15. REPORTING</h3>
+              <p className="font-mono text-xs opacity-90">Users voluntarily accept online platform risks and should report abuse or security issues through official channels.</p>
             </div>
           </div>
 
         </div>
 
-        {/* Acceptance Confirmation Box */}
+        {/* Confirmation Footer Box */}
         <div className="my-8 p-6 bg-[var(--bg-primary)] border-4 border-[var(--border-color)] shadow-[6px_6px_0px_var(--border-color)] flex flex-col sm:flex-row items-center justify-between gap-4">
           <div className="flex items-center gap-3">
             <Shield className="w-8 h-8 text-[var(--accent-primary)] shrink-0" />
